@@ -16,22 +16,25 @@ void main() {
       timezone: 'Asia/Kolkata',
     );
 
-    test('1. swe_houses_ex FFI returns correct Ascendant and MC without crash', () async {
-      final jyotish = Jyotish();
-      // Delhi 1995-08-20 05:00 UTC (10:30 IST)
-      final dtUtc = DateTime.utc(1995, 8, 20, 5, 0);
-      final houses = await jyotish.calculateHouses(
-        dateTime: dtUtc,
-        location: location,
-        houseSystem: 'P',
-      );
+    test(
+      '1. swe_houses_ex FFI returns correct Ascendant and MC without crash',
+      () async {
+        final jyotish = Jyotish();
+        // Delhi 1995-08-20 05:00 UTC (10:30 IST)
+        final dtUtc = DateTime.utc(1995, 8, 20, 5, 0);
+        final houses = await jyotish.calculateHouses(
+          dateTime: dtUtc,
+          location: location,
+          houseSystem: 'P',
+        );
 
-      final ascmc = houses['ascmc']!;
-      expect(ascmc.length, greaterThanOrEqualTo(2));
-      // Ascendant ~206.54°, MC ~118.18°
-      expect(ascmc[0], closeTo(206.543, 0.05));
-      expect(ascmc[1], closeTo(118.176, 0.05));
-    });
+        final ascmc = houses['ascmc']!;
+        expect(ascmc.length, greaterThanOrEqualTo(2));
+        // Ascendant ~206.54°, MC ~118.18°
+        expect(ascmc[0], closeTo(206.543, 0.05));
+        expect(ascmc[1], closeTo(118.176, 0.05));
+      },
+    );
 
     test('2. Hora night sequence starts with 13th lord and maintains day-to-day chain', () {
       final muhurta = MuhurtaService();
@@ -143,17 +146,25 @@ void main() {
       expect(varshaNum2026, equals(40));
     });
 
-    test('5. Sun minimum required Shadbala is 390.0 virupas (6.5 Rupas)', () async {
-      final jyotish = Jyotish();
-      final chart = await jyotish.calculateVedicChart(
-        dateTime: DateTime(1995, 8, 20, 10, 30),
-        location: location,
-      );
-      final shadbalaMap = await jyotish.systems.shadbala.calculateShadbala(chart);
+    test(
+      '5. Sun minimum required Shadbala is 390.0 virupas (6.5 Rupas)',
+      () async {
+        final jyotish = Jyotish();
+        final chart = await jyotish.calculateVedicChart(
+          dateTime: DateTime(1995, 8, 20, 10, 30),
+          location: location,
+        );
+        final shadbalaMap = await jyotish.systems.shadbala.calculateShadbala(
+          chart,
+        );
 
-      expect(shadbalaMap[Planet.sun]!.minimumRequired, equals(390.0));
-      expect(shadbalaMap[Planet.sun]!.meetsMinimumStrength, equals(shadbalaMap[Planet.sun]!.totalBala >= 390.0));
-    });
+        expect(shadbalaMap[Planet.sun]!.minimumRequired, equals(390.0));
+        expect(
+          shadbalaMap[Planet.sun]!.meetsMinimumStrength,
+          equals(shadbalaMap[Planet.sun]!.totalBala >= 390.0),
+        );
+      },
+    );
 
     test('6. Shadbala four component tables follow classical BPHS', () async {
       final jyotish = Jyotish();
@@ -181,148 +192,181 @@ void main() {
       final retroChart = chart.copyWith(
         planets: {...chart.planets, Planet.jupiter: retroInfo},
       );
-      final retroShadbala = await jyotish.systems.shadbala.calculateShadbala(retroChart);
+      final retroShadbala = await jyotish.systems.shadbala.calculateShadbala(
+        retroChart,
+      );
       expect(retroShadbala[Planet.jupiter]!.chestaBala, equals(60.0));
     });
 
-    test('7. Tara Koota correctly scores auspicious taras and excludes {3, 5, 7}', () {
-      final compService = CompatibilityService();
+    test(
+      '7. Tara Koota correctly scores auspicious taras and excludes {3, 5, 7}',
+      () {
+        final compService = CompatibilityService();
 
-      // Ashwini (nak 1) to Bharani (nak 2): count = 2 (Sampat - auspicious)
-      // Bharani to Ashwini: count = 27 -> (27-1)%9 + 1 = 9 (Parama Mitra - auspicious)
-      // Both directions are auspicious -> 1.5 + 1.5 = 3.0
-      final scoreAuspicious = compService.calculateTara('Ashwini', 'Bharani', 1, 1);
-      expect(scoreAuspicious, equals(3.0));
+        // Ashwini (nak 1) to Bharani (nak 2): count = 2 (Sampat - auspicious)
+        // Bharani to Ashwini: count = 27 -> (27-1)%9 + 1 = 9 (Parama Mitra - auspicious)
+        // Both directions are auspicious -> 1.5 + 1.5 = 3.0
+        final scoreAuspicious = compService.calculateTara(
+          'Ashwini',
+          'Bharani',
+          1,
+          1,
+        );
+        expect(scoreAuspicious, equals(3.0));
 
-      // Ashwini (nak 1) to Krittika (nak 3): count = 3 (Vipat - inauspicious) -> 0 from Boy to Girl
-      // Krittika to Ashwini: count = 26 -> (26-1)%9 + 1 = 8 (Mitra - auspicious) -> 1.5 from Girl to Boy
-      // Total score = 1.5
-      final scoreVipat = compService.calculateTara('Ashwini', 'Krittika', 1, 1);
-      expect(scoreVipat, equals(1.5));
-    });
+        // Ashwini (nak 1) to Krittika (nak 3): count = 3 (Vipat - inauspicious) -> 0 from Boy to Girl
+        // Krittika to Ashwini: count = 26 -> (26-1)%9 + 1 = 8 (Mitra - auspicious) -> 1.5 from Girl to Boy
+        // Total score = 1.5
+        final scoreVipat = compService.calculateTara(
+          'Ashwini',
+          'Krittika',
+          1,
+          1,
+        );
+        expect(scoreVipat, equals(1.5));
+      },
+    );
 
-    test('8. Argala source and obstruction houses use correct inclusive counting', () {
-      final now = DateTime(2026, 1, 1);
-      const houses = HouseSystem(
-        system: 'W',
-        ascendant: 15.0,
-        midheaven: 105.0,
-        cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
-      );
+    test(
+      '8. Argala source and obstruction houses use correct inclusive counting',
+      () {
+        final now = DateTime(2026, 1, 1);
+        const houses = HouseSystem(
+          system: 'W',
+          ascendant: 15.0,
+          midheaven: 105.0,
+          cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
+        );
 
-      // Place Sun in House 2 (causes 2nd Argala on House 1)
-      final sunPos = PlanetPosition(
-        planet: Planet.sun,
-        dateTime: now,
-        longitude: 45.0,
-        latitude: 0.0,
-        distance: 1.0,
-        longitudeSpeed: 1.0,
-        latitudeSpeed: 0.0,
-        distanceSpeed: 0.0,
-      );
-      final sunInfo = VedicPlanetInfo(
-        position: sunPos,
-        house: 2,
-        dignity: PlanetaryDignity.neutralSign,
-      );
-
-      final chart = VedicChart(
-        dateTime: now,
-        location: 'Delhi',
-        latitude: 28.6139,
-        longitudeCoord: 77.2090,
-        houses: houses,
-        planets: {Planet.sun: sunInfo},
-        rahu: sunInfo,
-        ketu: KetuPosition(rahuPosition: sunPos),
-      );
-
-      final argalaService = ArgalaService();
-      // Calculate Argalas for House 1
-      final argalasOnH1 = argalaService.calculateArgalaForHouse(chart, 1);
-      expect(argalasOnH1.isNotEmpty, isTrue);
-      // The Argala on House 1 must be sourced from House 2
-      final primaryArgala = argalasOnH1.firstWhere((a) => a.targetHouse == 1);
-      expect(primaryArgala.sourceHouse, equals(2));
-      expect(primaryArgala.isObstructed, isFalse);
-    });
-
-    test('9. AspectService does not count sign occupants as aspecting the sign', () {
-      final aspectService = AspectService();
-      final positions = {
-        Planet.sun: PlanetPosition(
+        // Place Sun in House 2 (causes 2nd Argala on House 1)
+        final sunPos = PlanetPosition(
           planet: Planet.sun,
-          dateTime: DateTime.now(),
-          longitude: 15.0, // Sign 0 (Aries)
+          dateTime: now,
+          longitude: 45.0,
           latitude: 0.0,
           distance: 1.0,
           longitudeSpeed: 1.0,
           latitudeSpeed: 0.0,
           distanceSpeed: 0.0,
-        ),
-      };
+        );
+        final sunInfo = VedicPlanetInfo(
+          position: sunPos,
+          house: 2,
+          dignity: PlanetaryDignity.neutralSign,
+        );
 
-      // Sun is in Sign 0 (Aries). It should NOT aspect Sign 0!
-      final aspectingSign0 = aspectService.getPlanetsAspectingSign(0, positions);
-      expect(aspectingSign0.contains(Planet.sun), isFalse);
+        final chart = VedicChart(
+          dateTime: now,
+          location: 'Delhi',
+          latitude: 28.6139,
+          longitudeCoord: 77.2090,
+          houses: houses,
+          planets: {Planet.sun: sunInfo},
+          rahu: sunInfo,
+          ketu: KetuPosition(rahuPosition: sunPos),
+        );
 
-      // Sun casts 7th house aspect on Sign 6 (Libra)
-      final aspectingSign6 = aspectService.getPlanetsAspectingSign(6, positions);
-      expect(aspectingSign6.contains(Planet.sun), isTrue);
-    });
+        final argalaService = ArgalaService();
+        // Calculate Argalas for House 1
+        final argalasOnH1 = argalaService.calculateArgalaForHouse(chart, 1);
+        expect(argalasOnH1.isNotEmpty, isTrue);
+        // The Argala on House 1 must be sourced from House 2
+        final primaryArgala = argalasOnH1.firstWhere((a) => a.targetHouse == 1);
+        expect(primaryArgala.sourceHouse, equals(2));
+        expect(primaryArgala.isObstructed, isFalse);
+      },
+    );
 
-    test('10. Kalathra Dosha result hasDosha is self-consistent with description', () {
-      final now = DateTime(2026, 1, 1);
-      const houses = HouseSystem(
-        system: 'W',
-        ascendant: 15.0,
-        midheaven: 105.0,
-        cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
-      );
+    test(
+      '9. AspectService does not count sign occupants as aspecting the sign',
+      () {
+        final aspectService = AspectService();
+        final positions = {
+          Planet.sun: PlanetPosition(
+            planet: Planet.sun,
+            dateTime: DateTime.now(),
+            longitude: 15.0, // Sign 0 (Aries)
+            latitude: 0.0,
+            distance: 1.0,
+            longitudeSpeed: 1.0,
+            latitudeSpeed: 0.0,
+            distanceSpeed: 0.0,
+          ),
+        };
 
-      // Only 1 malefic (Sun) in house 1
-      final sunPos = PlanetPosition(
-        planet: Planet.sun,
-        dateTime: now,
-        longitude: 15.0,
-        latitude: 0.0,
-        distance: 1.0,
-        longitudeSpeed: 1.0,
-        latitudeSpeed: 0.0,
-        distanceSpeed: 0.0,
-      );
-      final sunInfo = VedicPlanetInfo(
-        position: sunPos,
-        house: 1,
-        dignity: PlanetaryDignity.neutralSign,
-      );
+        // Sun is in Sign 0 (Aries). It should NOT aspect Sign 0!
+        final aspectingSign0 = aspectService.getPlanetsAspectingSign(
+          0,
+          positions,
+        );
+        expect(aspectingSign0.contains(Planet.sun), isFalse);
 
-      final chart = VedicChart(
-        dateTime: now,
-        location: 'Delhi',
-        latitude: 28.6139,
-        longitudeCoord: 77.2090,
-        houses: houses,
-        planets: {
-          Planet.sun: sunInfo,
-          Planet.moon: sunInfo,
-          Planet.mars: sunInfo.copyWith(house: 3),
-          Planet.saturn: sunInfo.copyWith(house: 3),
-          Planet.jupiter: sunInfo.copyWith(house: 3),
-          Planet.venus: sunInfo.copyWith(house: 3),
-          Planet.mercury: sunInfo.copyWith(house: 3),
-        },
-        rahu: sunInfo.copyWith(house: 3),
-        ketu: KetuPosition(rahuPosition: sunPos),
-      );
+        // Sun casts 7th house aspect on Sign 6 (Libra)
+        final aspectingSign6 = aspectService.getPlanetsAspectingSign(
+          6,
+          positions,
+        );
+        expect(aspectingSign6.contains(Planet.sun), isTrue);
+      },
+    );
 
-      const doshaService = DoshaService();
-      final result = doshaService.checkKalathraDosha(chart);
-      // Not all 5 malefics in kalathra houses -> strict dosha is false
-      expect(result.hasDosha, isFalse);
-      expect(result.description, contains('Partial Kalathra afflictions exist'));
-    });
+    test(
+      '10. Kalathra Dosha result hasDosha is self-consistent with description',
+      () {
+        final now = DateTime(2026, 1, 1);
+        const houses = HouseSystem(
+          system: 'W',
+          ascendant: 15.0,
+          midheaven: 105.0,
+          cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
+        );
+
+        // Only 1 malefic (Sun) in house 1
+        final sunPos = PlanetPosition(
+          planet: Planet.sun,
+          dateTime: now,
+          longitude: 15.0,
+          latitude: 0.0,
+          distance: 1.0,
+          longitudeSpeed: 1.0,
+          latitudeSpeed: 0.0,
+          distanceSpeed: 0.0,
+        );
+        final sunInfo = VedicPlanetInfo(
+          position: sunPos,
+          house: 1,
+          dignity: PlanetaryDignity.neutralSign,
+        );
+
+        final chart = VedicChart(
+          dateTime: now,
+          location: 'Delhi',
+          latitude: 28.6139,
+          longitudeCoord: 77.2090,
+          houses: houses,
+          planets: {
+            Planet.sun: sunInfo,
+            Planet.moon: sunInfo,
+            Planet.mars: sunInfo.copyWith(house: 3),
+            Planet.saturn: sunInfo.copyWith(house: 3),
+            Planet.jupiter: sunInfo.copyWith(house: 3),
+            Planet.venus: sunInfo.copyWith(house: 3),
+            Planet.mercury: sunInfo.copyWith(house: 3),
+          },
+          rahu: sunInfo.copyWith(house: 3),
+          ketu: KetuPosition(rahuPosition: sunPos),
+        );
+
+        const doshaService = DoshaService();
+        final result = doshaService.checkKalathraDosha(chart);
+        // Not all 5 malefics in kalathra houses -> strict dosha is false
+        expect(result.hasDosha, isFalse);
+        expect(
+          result.description,
+          contains('Partial Kalathra afflictions exist'),
+        );
+      },
+    );
 
     test('11. Tajaka Kali Saham differs from Bhratru Saham', () {
       final now = DateTime(2026, 1, 1);
@@ -456,9 +500,7 @@ void main() {
         midheaven: 105.0,
         cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330],
       );
-      const flags = CalculationFlags(
-        siderealMode: SiderealMode.krishnamurti,
-      );
+      const flags = CalculationFlags(siderealMode: SiderealMode.krishnamurti);
       final pos = PlanetPosition(
         planet: Planet.sun,
         dateTime: now,
@@ -488,7 +530,10 @@ void main() {
       );
 
       final copied = chart.copyWith(location: 'Mumbai');
-      expect(copied.calculationFlags?.siderealMode, equals(SiderealMode.krishnamurti));
+      expect(
+        copied.calculationFlags?.siderealMode,
+        equals(SiderealMode.krishnamurti),
+      );
       expect(copied.flags.siderealMode, equals(SiderealMode.krishnamurti));
     });
 

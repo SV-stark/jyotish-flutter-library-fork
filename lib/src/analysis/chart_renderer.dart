@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/vedic_chart.dart';
 import '../models/planet.dart';
 
@@ -30,11 +31,13 @@ extension VedicChartRenderer on VedicChart {
 
     final buffer = StringBuffer();
     buffer.write(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="$width" height="$height">');
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="$width" height="$height">',
+    );
 
     // Background card
     buffer.write(
-        '<rect width="500" height="500" rx="16" fill="$cardBg" stroke="$strokeColor" stroke-width="2"/>');
+      '<rect width="500" height="500" rx="16" fill="$cardBg" stroke="$strokeColor" stroke-width="2"/>',
+    );
 
     if (style == ChartStyle.southIndian) {
       _drawSouthIndianSVG(buffer, strokeColor, textColor, labelColor, ascColor);
@@ -58,17 +61,21 @@ extension VedicChartRenderer on VedicChart {
     for (var i = 1; i < 4; i++) {
       final pos = i * step;
       buffer.write(
-          '<line x1="$pos" y1="0" x2="$pos" y2="500" stroke="$strokeColor" stroke-width="1.5" stroke-dasharray="1 1"/>');
+        '<line x1="$pos" y1="0" x2="$pos" y2="500" stroke="$strokeColor" stroke-width="1.5" stroke-dasharray="1 1"/>',
+      );
       buffer.write(
-          '<line x1="0" y1="$pos" x2="500" y2="$pos" stroke="$strokeColor" stroke-width="1.5" stroke-dasharray="1 1"/>');
+        '<line x1="0" y1="$pos" x2="500" y2="$pos" stroke="$strokeColor" stroke-width="1.5" stroke-dasharray="1 1"/>',
+      );
     }
 
     // Outer boundary borders
     buffer.write(
-        '<rect x="0" y="0" width="500" height="500" fill="none" stroke="$strokeColor" stroke-width="3"/>');
+      '<rect x="0" y="0" width="500" height="500" fill="none" stroke="$strokeColor" stroke-width="3"/>',
+    );
     // Inner center box (covering 2x2 blocks)
     buffer.write(
-        '<rect x="$step" y="$step" width="${step * 2}" height="${step * 2}" fill="none" stroke="$strokeColor" stroke-width="3"/>');
+      '<rect x="$step" y="$step" width="${step * 2}" height="${step * 2}" fill="none" stroke="$strokeColor" stroke-width="3"/>',
+    );
 
     // South Indian Sign Coordinates (standard clockwise layout)
     final gridCoords = [
@@ -98,7 +105,7 @@ extension VedicChartRenderer on VedicChart {
       'Sa',
       'Cp',
       'Aq',
-      'Pi'
+      'Pi',
     ];
 
     // Map each planet to its zodiac sign
@@ -123,12 +130,14 @@ extension VedicChartRenderer on VedicChart {
 
       // Draw sign name label
       buffer.write(
-          '<text x="${x + 8}" y="${y + 20}" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="$labelColor">${signAbbr[rashiIdx]}</text>');
+        '<text x="${x + 8}" y="${y + 20}" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="$labelColor">${signAbbr[rashiIdx]}</text>',
+      );
 
       // Draw Lagna marker (ASC)
       if (rashiIdx == ascSign) {
         buffer.write(
-            '<text x="${x + step - 32}" y="${y + 20}" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="$ascColor">ASC</text>');
+          '<text x="${x + step - 32}" y="${y + 20}" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="$ascColor">ASC</text>',
+        );
       }
 
       // Draw planets list inside the box
@@ -139,7 +148,8 @@ extension VedicChartRenderer on VedicChart {
             .sublist(pIdx, pIdx + 2 > plList.length ? plList.length : pIdx + 2)
             .join(' ');
         buffer.write(
-            '<text x="${x + 12}" y="$py" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="$textColor">$pair</text>');
+          '<text x="${x + 12}" y="$py" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="$textColor">$pair</text>',
+        );
         py += 18.0;
       }
     }
@@ -147,11 +157,14 @@ extension VedicChartRenderer on VedicChart {
     // Write chart metadata in the center box
     final centerX = 250.0;
     buffer.write(
-        '<text x="$centerX" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="$textColor">RASHI CHART</text>');
+      '<text x="$centerX" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="bold" fill="$textColor">RASHI CHART</text>',
+    );
     buffer.write(
-        '<text x="$centerX" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="$labelColor">Lagna: ${houses.ascendantSign}</text>');
+      '<text x="$centerX" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="$labelColor">Lagna: ${houses.ascendantSign}</text>',
+    );
     buffer.write(
-        '<text x="$centerX" y="270" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="$labelColor">${dateTime.toLocal().toString().substring(0, 16)}</text>');
+      '<text x="$centerX" y="270" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="$labelColor">${dateTime.toLocal().toString().substring(0, 16)}</text>',
+    );
   }
 
   void _drawNorthIndianSVG(
@@ -163,17 +176,21 @@ extension VedicChartRenderer on VedicChart {
   ) {
     // Outer boundary box
     buffer.write(
-        '<rect x="0" y="0" width="500" height="500" fill="none" stroke="$strokeColor" stroke-width="3"/>');
+      '<rect x="0" y="0" width="500" height="500" fill="none" stroke="$strokeColor" stroke-width="3"/>',
+    );
 
     // Drawing diagonals
     buffer.write(
-        '<line x1="0" y1="0" x2="500" y2="500" stroke="$strokeColor" stroke-width="2"/>');
+      '<line x1="0" y1="0" x2="500" y2="500" stroke="$strokeColor" stroke-width="2"/>',
+    );
     buffer.write(
-        '<line x1="500" y1="0" x2="0" y2="500" stroke="$strokeColor" stroke-width="2"/>');
+      '<line x1="500" y1="0" x2="0" y2="500" stroke="$strokeColor" stroke-width="2"/>',
+    );
 
     // Drawing Inner Diamond
     buffer.write(
-        '<polygon points="250,0 500,250 250,500 0,250" fill="none" stroke="$strokeColor" stroke-width="2"/>');
+      '<polygon points="250,0 500,250 250,500 0,250" fill="none" stroke="$strokeColor" stroke-width="2"/>',
+    );
 
     // Define center points for each of the 12 houses to place text
     final centers = [
@@ -200,7 +217,8 @@ extension VedicChartRenderer on VedicChart {
 
       // Draw sign number
       buffer.write(
-          '<text x="${center.dx}" y="${center.dy - 25}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="$labelColor">$signNumber</text>');
+        '<text x="${center.dx}" y="${center.dy - 25}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="$labelColor">$signNumber</text>',
+      );
 
       // Get planets in this house
       final planetsInHouse = getPlanetsInHouse(h)
@@ -215,7 +233,8 @@ extension VedicChartRenderer on VedicChart {
       // Draw lagna marker on the 1st house
       if (h == 1) {
         buffer.write(
-            '<text x="${center.dx}" y="${center.dy - 40}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" fill="$ascColor">ASC</text>');
+          '<text x="${center.dx}" y="${center.dy - 40}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" fill="$ascColor">ASC</text>',
+        );
       }
 
       // Draw planets
@@ -224,13 +243,15 @@ extension VedicChartRenderer on VedicChart {
         for (var pIdx = 0; pIdx < planetsInHouse.length; pIdx += 3) {
           final chunk = planetsInHouse
               .sublist(
-                  pIdx,
-                  pIdx + 3 > planetsInHouse.length
-                      ? planetsInHouse.length
-                      : pIdx + 3)
+                pIdx,
+                pIdx + 3 > planetsInHouse.length
+                    ? planetsInHouse.length
+                    : pIdx + 3,
+              )
               .join(' ');
           buffer.write(
-              '<text x="${center.dx}" y="$py" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="$textColor">$chunk</text>');
+            '<text x="${center.dx}" y="$py" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="$textColor">$chunk</text>',
+          );
           py += 16.0;
         }
       }
@@ -294,9 +315,15 @@ class SouthIndianChartPainter extends CustomPainter {
 
     for (var i = 1; i < 4; i++) {
       canvas.drawLine(
-          Offset(i * stepX, 0), Offset(i * stepX, size.height), paint);
+        Offset(i * stepX, 0),
+        Offset(i * stepX, size.height),
+        paint,
+      );
       canvas.drawLine(
-          Offset(0, i * stepY), Offset(size.width, i * stepY), paint);
+        Offset(0, i * stepY),
+        Offset(size.width, i * stepY),
+        paint,
+      );
     }
 
     // Highlight center box
@@ -331,7 +358,7 @@ class SouthIndianChartPainter extends CustomPainter {
       'Sa',
       'Cp',
       'Aq',
-      'Pi'
+      'Pi',
     ];
 
     // Map each planet to its zodiac sign
@@ -356,7 +383,10 @@ class SouthIndianChartPainter extends CustomPainter {
         text: TextSpan(
           text: signAbbr[rashiIdx],
           style: TextStyle(
-              color: labelColor, fontSize: 11, fontWeight: FontWeight.bold),
+            color: labelColor,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -368,9 +398,10 @@ class SouthIndianChartPainter extends CustomPainter {
           text: TextSpan(
             text: 'ASC',
             style: TextStyle(
-                color: ascendantColor,
-                fontSize: 10,
-                fontWeight: FontWeight.bold),
+              color: ascendantColor,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -388,7 +419,10 @@ class SouthIndianChartPainter extends CustomPainter {
           text: TextSpan(
             text: pair,
             style: TextStyle(
-                color: textColor, fontSize: 12, fontWeight: FontWeight.bold),
+              color: textColor,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -402,7 +436,10 @@ class SouthIndianChartPainter extends CustomPainter {
       text: TextSpan(
         text: 'RASHI CHART',
         style: TextStyle(
-            color: textColor, fontSize: 14, fontWeight: FontWeight.bold),
+          color: textColor,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -423,10 +460,7 @@ class SouthIndianChartPainter extends CustomPainter {
     )..layout();
     centerSubPainter.paint(
       canvas,
-      Offset(
-        size.width / 2 - centerSubPainter.width / 2,
-        size.height / 2 + 5,
-      ),
+      Offset(size.width / 2 - centerSubPainter.width / 2, size.height / 2 + 5),
     );
   }
 
@@ -532,7 +566,10 @@ class NorthIndianChartPainter extends CustomPainter {
         text: TextSpan(
           text: '$signNumber',
           style: TextStyle(
-              color: labelColor, fontSize: 10, fontWeight: FontWeight.bold),
+            color: labelColor,
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -554,9 +591,10 @@ class NorthIndianChartPainter extends CustomPainter {
           text: TextSpan(
             text: 'ASC',
             style: TextStyle(
-                color: ascendantColor,
-                fontSize: 9,
-                fontWeight: FontWeight.bold),
+              color: ascendantColor,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -569,16 +607,20 @@ class NorthIndianChartPainter extends CustomPainter {
         for (var pIdx = 0; pIdx < planetsInHouse.length; pIdx += 3) {
           final chunk = planetsInHouse
               .sublist(
-                  pIdx,
-                  pIdx + 3 > planetsInHouse.length
-                      ? planetsInHouse.length
-                      : pIdx + 3)
+                pIdx,
+                pIdx + 3 > planetsInHouse.length
+                    ? planetsInHouse.length
+                    : pIdx + 3,
+              )
               .join(' ');
           final plPainter = TextPainter(
             text: TextSpan(
               text: chunk,
               style: TextStyle(
-                  color: textColor, fontSize: 11, fontWeight: FontWeight.bold),
+                color: textColor,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             textDirection: TextDirection.ltr,
           )..layout();
@@ -654,11 +696,14 @@ class VedicChartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveStroke = strokeColor ??
+    final effectiveStroke =
+        strokeColor ??
         (darkTheme ? const Color(0xFFFFFFFF) : const Color(0xFF1E293B));
-    final effectiveText = textColor ??
+    final effectiveText =
+        textColor ??
         (darkTheme ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A));
-    final effectiveLabel = labelColor ??
+    final effectiveLabel =
+        labelColor ??
         (darkTheme ? const Color(0xFF94A3B8) : const Color(0xFF64748B));
     final effectiveAsc = ascendantColor ?? const Color(0xFFF59E0B);
 
@@ -681,11 +726,7 @@ class VedicChartView extends StatelessWidget {
     return SizedBox(
       width: size.width,
       height: size.height,
-      child: CustomPaint(
-        painter: painter,
-        size: size,
-      ),
+      child: CustomPaint(painter: painter, size: size),
     );
   }
 }
-

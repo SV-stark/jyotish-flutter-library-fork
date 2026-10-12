@@ -237,8 +237,9 @@ void main() {
         targetYear: targetYear + 1,
         location: location,
       );
-      final expectedYearDurationMs =
-          nextSrMoment.difference(srMoment).inMilliseconds;
+      final expectedYearDurationMs = nextSrMoment
+          .difference(srMoment)
+          .inMilliseconds;
 
       var totalDurationMs = 0;
       for (final period in mudda) {

@@ -211,16 +211,16 @@ class DashaPeriod {
 
   /// Converts to JSON map (without circular references)
   Map<String, dynamic> toJson() => {
-        'lord': lord?.displayName,
-        'rashi': rashi?.label,
-        'lordDisplayName': lordDisplayName,
-        'startDate': startDate.toIso8601String(),
-        'endDate': endDate.toIso8601String(),
-        'durationDays': durationDays,
-        'level': level,
-        'levelName': levelName,
-        'subPeriods': subPeriods.map((p) => p.toJson()).toList(),
-      };
+    'lord': lord?.displayName,
+    'rashi': rashi?.label,
+    'lordDisplayName': lordDisplayName,
+    'startDate': startDate.toIso8601String(),
+    'endDate': endDate.toIso8601String(),
+    'durationDays': durationDays,
+    'level': level,
+    'levelName': levelName,
+    'subPeriods': subPeriods.map((p) => p.toJson()).toList(),
+  };
 
   /// Creates a DashaPeriod instance from a JSON map.
   factory DashaPeriod.fromJson(Map<String, dynamic> json) {
@@ -236,7 +236,8 @@ class DashaPeriod {
     final rashi = rashiStr != null
         ? Rashi.values.firstWhere(
             // Identifier first (stable wire format), then the legacy label.
-            (r) => r.name == rashiStr ||
+            (r) =>
+                r.name == rashiStr ||
                 r.label == rashiStr ||
                 r.sanskritName == rashiStr,
             orElse: () => Rashi.aries,
@@ -245,14 +246,15 @@ class DashaPeriod {
 
     final startDate = DateTime.parse(json['startDate'] as String);
     final endDate = DateTime.parse(json['endDate'] as String);
-    final durationDays = (json['durationDays'] as num?)?.toDouble() ??
+    final durationDays =
+        (json['durationDays'] as num?)?.toDouble() ??
         endDate.difference(startDate).inDays.toDouble();
 
     final subList = json['subPeriods'] as List?;
     final subPeriods = subList != null
         ? subList
-            .map((e) => DashaPeriod.fromJson(e as Map<String, dynamic>))
-            .toList()
+              .map((e) => DashaPeriod.fromJson(e as Map<String, dynamic>))
+              .toList()
         : <DashaPeriod>[];
 
     return DashaPeriod(
@@ -336,15 +338,15 @@ class DashaResult {
 
   /// Converts to JSON map
   Map<String, dynamic> toJson() => {
-        'type': type.displayName,
-        'birthDateTime': birthDateTime.toIso8601String(),
-        'moonLongitude': moonLongitude,
-        'birthNakshatra': birthNakshatra,
-        'birthPada': birthPada,
-        'balanceOfFirstDasha': balanceOfFirstDasha,
-        'allMahadashas': allMahadashas.map((d) => d.toJson()).toList(),
-        'precisionWarning': precisionWarning,
-      };
+    'type': type.displayName,
+    'birthDateTime': birthDateTime.toIso8601String(),
+    'moonLongitude': moonLongitude,
+    'birthNakshatra': birthNakshatra,
+    'birthPada': birthPada,
+    'balanceOfFirstDasha': balanceOfFirstDasha,
+    'allMahadashas': allMahadashas.map((d) => d.toJson()).toList(),
+    'precisionWarning': precisionWarning,
+  };
 
   /// Creates a DashaResult instance from a JSON map.
   factory DashaResult.fromJson(Map<String, dynamic> json) {

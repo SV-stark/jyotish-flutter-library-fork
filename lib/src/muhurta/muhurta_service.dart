@@ -87,7 +87,7 @@ class MuhurtaService {
     required DateTime sunrise,
     required List<(int tithiNumber, DateTime start, DateTime end)> tithiPeriods,
     required List<(int nakshatraNumber, DateTime start, DateTime end)>
-        nakshatraPeriods,
+    nakshatraPeriods,
   }) {
     final yogas = <SpecialYoga>[];
     final weekday = _getVedicWeekday(date, sunrise);
@@ -156,7 +156,8 @@ class MuhurtaService {
       for (final tithi in tithiPeriods) {
         // Bhadra Tithis: 2, 7, 12 of either Paksha
         final tNum = tithi.$1;
-        final isBhadraTithi = (tNum == 2 ||
+        final isBhadraTithi =
+            (tNum == 2 ||
             tNum == 7 ||
             tNum == 12 ||
             tNum == 17 ||
@@ -205,7 +206,8 @@ class MuhurtaService {
 
   /// Helper to calculate the Vedic weekday (day begins at local sunrise).
   int _getVedicWeekday(DateTime date, DateTime sunrise) {
-    final isDateOnly = date.hour == 0 &&
+    final isDateOnly =
+        date.hour == 0 &&
         date.minute == 0 &&
         date.second == 0 &&
         date.millisecond == 0;

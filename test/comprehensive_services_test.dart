@@ -54,7 +54,10 @@ void main() {
       });
 
       test('calculates Jaimini Rashi Drishti sign aspects', () {
-        final rashiAspects = aspectService.getRashiAspects(chart, activeOnly: true);
+        final rashiAspects = aspectService.getRashiAspects(
+          chart,
+          activeOnly: true,
+        );
         expect(rashiAspects, isNotNull);
         expect(rashiAspects, isA<List<RashiDrishtiInfo>>());
       });
@@ -126,15 +129,24 @@ void main() {
 
       test('handles Vipareeta Vedha exceptions (Sun-Saturn father-son)', () {
         expect(
-          GocharaVedhaService.isVipareetaVedhaException(Planet.sun, Planet.saturn),
+          GocharaVedhaService.isVipareetaVedhaException(
+            Planet.sun,
+            Planet.saturn,
+          ),
           isTrue,
         );
         expect(
-          GocharaVedhaService.isVipareetaVedhaException(Planet.moon, Planet.mercury),
+          GocharaVedhaService.isVipareetaVedhaException(
+            Planet.moon,
+            Planet.mercury,
+          ),
           isTrue,
         );
         expect(
-          GocharaVedhaService.isVipareetaVedhaException(Planet.sun, Planet.mars),
+          GocharaVedhaService.isVipareetaVedhaException(
+            Planet.sun,
+            Planet.mars,
+          ),
           isFalse,
         );
       });
@@ -145,10 +157,16 @@ void main() {
       final jaiminiService = const JaiminiService();
 
       test('calculates Chara Karakas ranking', () {
-        final result8 = jaiminiService.getCharaKarakas(chart, useEightKarakaScheme: true);
+        final result8 = jaiminiService.getCharaKarakas(
+          chart,
+          useEightKarakaScheme: true,
+        );
         expect(result8.karakas.length, equals(8));
 
-        final result7 = jaiminiService.getCharaKarakas(chart, useEightKarakaScheme: false);
+        final result7 = jaiminiService.getCharaKarakas(
+          chart,
+          useEightKarakaScheme: false,
+        );
         expect(result7.karakas.length, equals(7));
 
         final atmakaraka = jaiminiService.getAtmakaraka(chart);

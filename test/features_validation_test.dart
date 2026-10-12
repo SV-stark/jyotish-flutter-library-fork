@@ -37,8 +37,9 @@ void main() {
       expect(rawAshtakavarga.bhinnashtakavarga.keys, isNotEmpty);
 
       // Compute Shodhya Pinda (this executes Trikona and Ekadhipati reductions)
-      final shodhyaPinda =
-          ashtakavargaService.calculateShodhyaPinda(rawAshtakavarga);
+      final shodhyaPinda = ashtakavargaService.calculateShodhyaPinda(
+        rawAshtakavarga,
+      );
 
       expect(shodhyaPinda, isNotNull);
       expect(shodhyaPinda.trikonaReducedAshtakavarga, isNotNull);
@@ -49,7 +50,8 @@ void main() {
       for (final planet in Planet.traditionalPlanets) {
         final rawBav = rawAshtakavarga.bhinnashtakavarga[planet]!;
         final reducedBav = shodhyaPinda
-            .ekadhipatiReducedAshtakavarga.bhinnashtakavarga[planet]!;
+            .ekadhipatiReducedAshtakavarga
+            .bhinnashtakavarga[planet]!;
 
         for (var sign = 0; sign < 12; sign++) {
           expect(reducedBav.bindus[sign] <= rawBav.bindus[sign], isTrue);
@@ -120,7 +122,10 @@ void main() {
       expect(samvat.shakaSamvat > 1900, isTrue);
       expect(samvat.gujaratiSamvat > 2000, isTrue);
       expect(samvat.samvatsaraName.isNotEmpty, isTrue);
-      expect(samvat.samvatsaraNumber >= 0 && samvat.samvatsaraNumber < 60, isTrue);
+      expect(
+        samvat.samvatsaraNumber >= 0 && samvat.samvatsaraNumber < 60,
+        isTrue,
+      );
 
       // Test Ayana
       final ayana = await jyotish.getAyana(

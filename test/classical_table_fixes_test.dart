@@ -13,11 +13,32 @@ void main() {
       // Every nakshatra must resolve to a Varna. Before the fix only 26 of 27
       // were listed and Mula fell through to a bare `return 'Shudra'`.
       const all = [
-        'Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra',
-        'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni',
-        'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha',
-        'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana',
-        'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada',
+        'Ashwini',
+        'Bharani',
+        'Krittika',
+        'Rohini',
+        'Mrigashira',
+        'Ardra',
+        'Punarvasu',
+        'Pushya',
+        'Ashlesha',
+        'Magha',
+        'Purva Phalguni',
+        'Uttara Phalguni',
+        'Hasta',
+        'Chitra',
+        'Swati',
+        'Vishakha',
+        'Anuradha',
+        'Jyeshtha',
+        'Mula',
+        'Purva Ashadha',
+        'Uttara Ashadha',
+        'Shravana',
+        'Dhanishta',
+        'Shatabhisha',
+        'Purva Bhadrapada',
+        'Uttara Bhadrapada',
         'Revati',
       ];
 
@@ -162,8 +183,14 @@ void main() {
     test('same gana scores the full 6', () {
       // Deva + Deva, Manushya + Manushya, Rakshasa + Rakshasa.
       expect(service.calculateGana('Ashwini', 'Mrigashira'), 6); // Deva/Deva
-      expect(service.calculateGana('Bharani', 'Rohini'), 6); // Manushya/Manushya
-      expect(service.calculateGana('Krittika', 'Magha'), 6); // Rakshasa/Rakshasa
+      expect(
+        service.calculateGana('Bharani', 'Rohini'),
+        6,
+      ); // Manushya/Manushya
+      expect(
+        service.calculateGana('Krittika', 'Magha'),
+        6,
+      ); // Rakshasa/Rakshasa
     });
 
     test('Deva+Manushya is directional: 6 and 5, never 3', () {
@@ -227,7 +254,8 @@ void main() {
         expect(
           entry.value,
           3,
-          reason: '${entry.key.displayName} rules ${entry.value} yogas, '
+          reason:
+              '${entry.key.displayName} rules ${entry.value} yogas, '
               'expected 3',
         );
       }

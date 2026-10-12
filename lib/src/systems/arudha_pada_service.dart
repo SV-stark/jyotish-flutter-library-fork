@@ -158,14 +158,9 @@ class ArudhaPadaService {
       final rahuPlanet = chart.getPlanet(Planet.meanNode) != null
           ? Planet.meanNode
           : (chart.getPlanet(Planet.trueNode) != null
-              ? Planet.trueNode
-              : Planet.meanNode);
-      return _getStrongerLord(
-        chart,
-        Planet.saturn,
-        rahuPlanet,
-        rashi,
-      ); // Rahu
+                ? Planet.trueNode
+                : Planet.meanNode);
+      return _getStrongerLord(chart, Planet.saturn, rahuPlanet, rashi); // Rahu
     } else {
       final lord = _getSignLord(rashi);
       final lordInfo = chart.getPlanet(lord);

@@ -51,10 +51,12 @@ class BhavaChalitService {
     final bhavas = <BhavaInfo>[];
     for (var i = 0; i < 12; i++) {
       final houseNumber = i + 1;
-      final midStart =
-          isWholeSign ? cusps[i] : midCusps[(i + 11) % 12]; // entering this bhava
-      final midEnd =
-          isWholeSign ? cusps[(i + 1) % 12] : midCusps[i]; // exiting this bhava / entering next
+      final midStart = isWholeSign
+          ? cusps[i]
+          : midCusps[(i + 11) % 12]; // entering this bhava
+      final midEnd = isWholeSign
+          ? cusps[(i + 1) % 12]
+          : midCusps[i]; // exiting this bhava / entering next
 
       // Collect planets in this bhava
       final planetsInBhava = <Planet>[];

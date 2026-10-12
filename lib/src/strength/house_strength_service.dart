@@ -101,8 +101,9 @@ class HouseStrengthService {
     final lord = _getHouseLord(chart, house);
     final lordBala = shadbala[lord];
     if (lordBala == null) return 0.0;
-    final minReq =
-        lordBala.minimumRequired > 0 ? lordBala.minimumRequired : 390.0;
+    final minReq = lordBala.minimumRequired > 0
+        ? lordBala.minimumRequired
+        : 390.0;
     return (lordBala.totalBala / minReq * 60.0).clamp(0.0, 60.0);
   }
 

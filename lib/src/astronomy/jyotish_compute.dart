@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:isolate';
+
 import 'package:synchronized/synchronized.dart';
 
 /// A safe runner for executing heavy Jyotish calculations on a background isolate.

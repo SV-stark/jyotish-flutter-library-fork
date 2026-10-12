@@ -72,12 +72,7 @@ void main() {
           5,
           PlanetaryDignity.friendSign,
         ),
-        Planet.saturn: place(
-          Planet.saturn,
-          195.0,
-          7,
-          PlanetaryDignity.exalted,
-        ),
+        Planet.saturn: place(Planet.saturn, 195.0, 7, PlanetaryDignity.exalted),
       };
 
       return VedicChart(
@@ -159,8 +154,8 @@ void main() {
       // "exalted = 60" tier pushes it to 165 + 405 = 570 and is caught here.
       const otherComponentsMaximum = 165.0; // 60 + 30 + 60 + 15
       const achievableSaptavargajaMaximum = 285.0;
-      const sthanaBalaCeiling = otherComponentsMaximum +
-          achievableSaptavargajaMaximum;
+      const sthanaBalaCeiling =
+          otherComponentsMaximum + achievableSaptavargajaMaximum;
       expect(sthanaBalaCeiling, 450.0);
       expect(450.0, lessThan(480.0)); // still under the theoretical BPHS max
 
@@ -168,16 +163,31 @@ void main() {
       await jyotish.initialize();
 
       final births = <(DateTime, GeographicLocation)>[
-        (DateTime(1990, 5, 15, 14, 30), const GeographicLocation(latitude: 28.6139, longitude: 77.2090)),
-        (DateTime(1975, 11, 2, 6, 45), const GeographicLocation(latitude: 51.5074, longitude: -0.1278)),
-        (DateTime(2001, 2, 9, 22, 15), const GeographicLocation(latitude: -33.8688, longitude: 151.2093)),
-        (DateTime(1968, 7, 30, 3, 20), const GeographicLocation(latitude: 19.0760, longitude: 72.8777)),
+        (
+          DateTime(1990, 5, 15, 14, 30),
+          const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
+        ),
+        (
+          DateTime(1975, 11, 2, 6, 45),
+          const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
+        ),
+        (
+          DateTime(2001, 2, 9, 22, 15),
+          const GeographicLocation(latitude: -33.8688, longitude: 151.2093),
+        ),
+        (
+          DateTime(1968, 7, 30, 3, 20),
+          const GeographicLocation(latitude: 19.0760, longitude: 72.8777),
+        ),
       ];
 
       // A synthetic chart with the Sun at 0 Aries: this longitude is exalted in
       // six of the seven Saptavargaja vargas, so it is the case that most
       // exposes an inflated exalted tier. Real birth charts rarely reach it.
-      births.add((DateTime(2020, 1, 1, 12, 0), const GeographicLocation(latitude: 28.6139, longitude: 77.2090)));
+      births.add((
+        DateTime(2020, 1, 1, 12, 0),
+        const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
+      ));
 
       for (final (dateTime, location) in births) {
         VedicChart chart;
@@ -196,7 +206,8 @@ void main() {
           expect(
             entry.value.sthanaBala,
             lessThanOrEqualTo(sthanaBalaCeiling),
-            reason: '${entry.key.displayName} sthanaBala '
+            reason:
+                '${entry.key.displayName} sthanaBala '
                 '${entry.value.sthanaBala} exceeds the achievable ceiling',
           );
         }
@@ -209,19 +220,19 @@ void main() {
 /// sign). Every other body is placed at a neutral longitude.
 VedicChart _chartWithSunAtStartOfAries(DateTime now) {
   VedicPlanetInfo place(Planet planet, double longitude) => VedicPlanetInfo(
-        position: PlanetPosition(
-          planet: planet,
-          dateTime: now,
-          longitude: longitude,
-          latitude: 0.0,
-          distance: 1.0,
-          longitudeSpeed: 0.1,
-          latitudeSpeed: 0.0,
-          distanceSpeed: 0.0,
-        ),
-        house: ((longitude / 30).floor() % 12) + 1,
-        dignity: PlanetaryDignity.neutralSign,
-      );
+    position: PlanetPosition(
+      planet: planet,
+      dateTime: now,
+      longitude: longitude,
+      latitude: 0.0,
+      distance: 1.0,
+      longitudeSpeed: 0.1,
+      latitudeSpeed: 0.0,
+      distanceSpeed: 0.0,
+    ),
+    house: ((longitude / 30).floor() % 12) + 1,
+    dignity: PlanetaryDignity.neutralSign,
+  );
 
   final planets = <Planet, VedicPlanetInfo>{
     Planet.sun: place(Planet.sun, 0.0),

@@ -49,8 +49,7 @@ void main() {
 
         final amantaIndex = MasaInfo.amantaMonthOrder.indexOf(amanta.month);
         final offset = amanta.tithiInfo.paksha == Paksha.krishna ? 1 : 0;
-        final expected = MasaInfo.amantaMonthOrder[
-            (amantaIndex + offset) % 12];
+        final expected = MasaInfo.amantaMonthOrder[(amantaIndex + offset) % 12];
 
         if (offset == 0) {
           shuklaCases++;
@@ -61,7 +60,8 @@ void main() {
         expect(
           purnimanta.month,
           expected,
-          reason: 'on $date (${amanta.tithiInfo.paksha.name} '
+          reason:
+              'on $date (${amanta.tithiInfo.paksha.name} '
               '${amanta.tithiInfo.name}) the Amanta month is '
               '${amanta.month.sanskrit} but the Purnimanta month resolved to '
               '${purnimanta.month.sanskrit}',
@@ -102,7 +102,8 @@ void main() {
         expect(
           purnimanta.month.sanskrit,
           entry.value,
-          reason: 'on ${entry.key} the Purnimanta month resolved to '
+          reason:
+              'on ${entry.key} the Purnimanta month resolved to '
               '${purnimanta.month.sanskrit}',
         );
       }
@@ -130,7 +131,11 @@ void main() {
       for (var month = 1; month <= 12; month++) {
         final date = DateTime(2026, month, 15, 6, 0);
         for (final type in MasaType.values) {
-          final masa = await jyotish.getMasa(dateTime: date, location: location, type: type);
+          final masa = await jyotish.getMasa(
+            dateTime: date,
+            location: location,
+            type: type,
+          );
           expect(masa.type, type);
           // A Nija month is by definition the month that follows an Adhika one,
           // and an Adhika month shares its name with the Nija month after it.
@@ -152,19 +157,19 @@ void main() {
       VedicChart chartWith(double sunLongitude) {
         final now = DateTime.utc(2020, 1, 1);
         VedicPlanetInfo place(Planet p, double lon) => VedicPlanetInfo(
-              position: PlanetPosition(
-                planet: p,
-                dateTime: now,
-                longitude: lon,
-                latitude: 0.0,
-                distance: 1.0,
-                longitudeSpeed: 0.1,
-                latitudeSpeed: 0.0,
-                distanceSpeed: 0.0,
-              ),
-              house: ((lon / 30).floor() % 12) + 1,
-              dignity: PlanetaryDignity.neutralSign,
-            );
+          position: PlanetPosition(
+            planet: p,
+            dateTime: now,
+            longitude: lon,
+            latitude: 0.0,
+            distance: 1.0,
+            longitudeSpeed: 0.1,
+            latitudeSpeed: 0.0,
+            distanceSpeed: 0.0,
+          ),
+          house: ((lon / 30).floor() % 12) + 1,
+          dignity: PlanetaryDignity.neutralSign,
+        );
         final planets = <Planet, VedicPlanetInfo>{};
         for (final p in Planet.traditionalPlanets) {
           planets[p] = place(p, sunLongitude);

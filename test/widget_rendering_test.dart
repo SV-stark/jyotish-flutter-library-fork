@@ -26,7 +26,9 @@ void main() {
     });
 
     // 1. VedicChartView North Indian rendering
-    testWidgets('renders VedicChartView with North Indian style', (tester) async {
+    testWidgets('renders VedicChartView with North Indian style', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -46,7 +48,9 @@ void main() {
     });
 
     // 2. VedicChartView South Indian rendering
-    testWidgets('renders VedicChartView with South Indian style', (tester) async {
+    testWidgets('renders VedicChartView with South Indian style', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -98,7 +102,9 @@ void main() {
     });
 
     // 4. VedicDigitalClock rendering and fast-path sunrise test
-    testWidgets('renders VedicDigitalClock with mock or real sunrise', (tester) async {
+    testWidgets('renders VedicDigitalClock with mock or real sunrise', (
+      tester,
+    ) async {
       Future<(DateTime?, DateTime?)> mockSunriseSunset({
         required DateTime date,
         required GeographicLocation location,
@@ -156,21 +162,24 @@ void main() {
     });
 
     // 6. VedicTime fromSunrises direct arithmetic test
-    test('VedicTime.fromSunrises computes correct ghatis without FFI calls', () {
-      final sunriseToday = DateTime.utc(2025, 5, 1, 6, 0);
-      final sunriseTomorrow = DateTime.utc(2025, 5, 2, 6, 0);
-      // Halfway through the Vedic day (30 Ghatis)
-      final midDay = DateTime.utc(2025, 5, 1, 18, 0);
+    test(
+      'VedicTime.fromSunrises computes correct ghatis without FFI calls',
+      () {
+        final sunriseToday = DateTime.utc(2025, 5, 1, 6, 0);
+        final sunriseTomorrow = DateTime.utc(2025, 5, 2, 6, 0);
+        // Halfway through the Vedic day (30 Ghatis)
+        final midDay = DateTime.utc(2025, 5, 1, 18, 0);
 
-      final vt = VedicTime.fromSunrises(
-        time: midDay,
-        currentSunrise: sunriseToday,
-        nextSunrise: sunriseTomorrow,
-      );
+        final vt = VedicTime.fromSunrises(
+          time: midDay,
+          currentSunrise: sunriseToday,
+          nextSunrise: sunriseTomorrow,
+        );
 
-      expect(vt.ghati, equals(30));
-      expect(vt.vighati, equals(0));
-      expect(vt.totalGhatis, closeTo(30.0, 0.01));
-    });
+        expect(vt.ghati, equals(30));
+        expect(vt.vighati, equals(0));
+        expect(vt.totalGhatis, closeTo(30.0, 0.01));
+      },
+    );
   });
 }

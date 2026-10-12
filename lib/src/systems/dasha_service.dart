@@ -1,4 +1,5 @@
 import '../exceptions/jyotish_exception.dart';
+
 import 'package:jyotish/src/systems/dasha.dart';
 import 'package:jyotish/src/systems/jaimini_service.dart';
 import 'package:jyotish/src/models/planet.dart';
@@ -173,8 +174,9 @@ class DashaService {
 
         List<DashaPeriod> subPeriods = [];
         if (levels >= 2) {
-          final elapsedDays =
-              isFirstDasha ? (fullMahadashaDays - balanceDays) : 0.0;
+          final elapsedDays = isFirstDasha
+              ? (fullMahadashaDays - balanceDays)
+              : 0.0;
           subPeriods = _calculateAntardashas(
             mahadashaStart: currentDate,
             fullMahadashaDays: fullMahadashaDays,
@@ -228,10 +230,12 @@ class DashaService {
 
       final isRunningAtStart =
           antarStart <= elapsedDays && antarEnd > elapsedDays;
-      final remainingDays =
-          isRunningAtStart ? (antarEnd - elapsedDays) : antarFullDays;
-      final elapsedInThisAntar =
-          isRunningAtStart ? (elapsedDays - antarStart) : 0.0;
+      final remainingDays = isRunningAtStart
+          ? (antarEnd - elapsedDays)
+          : antarFullDays;
+      final elapsedInThisAntar = isRunningAtStart
+          ? (elapsedDays - antarStart)
+          : 0.0;
 
       final duration = Duration(
         milliseconds: (remainingDays * 86400000).round(),
@@ -291,10 +295,12 @@ class DashaService {
 
       final isRunningAtStart =
           pratStart <= elapsedDays && pratEnd > elapsedDays;
-      final remainingDays =
-          isRunningAtStart ? (pratEnd - elapsedDays) : pratyantharFullDays;
-      final elapsedInThisPrat =
-          isRunningAtStart ? (elapsedDays - pratStart) : 0.0;
+      final remainingDays = isRunningAtStart
+          ? (pratEnd - elapsedDays)
+          : pratyantharFullDays;
+      final elapsedInThisPrat = isRunningAtStart
+          ? (elapsedDays - pratStart)
+          : 0.0;
 
       final duration = Duration(
         milliseconds: (remainingDays * 86400000).round(),
@@ -342,8 +348,7 @@ class DashaService {
     for (var i = 0; i < 9; i++) {
       final lordIndex = (startingLordIndex + i) % 9;
       final planetInfo = _vimshottariPlanets[lordIndex];
-      final sookshmaFullDays =
-          fullPratyantharDays * (planetInfo.years / 120.0);
+      final sookshmaFullDays = fullPratyantharDays * (planetInfo.years / 120.0);
       final sookStart = accumulatedDays;
       final sookEnd = accumulatedDays + sookshmaFullDays;
       accumulatedDays = sookEnd;
@@ -354,10 +359,12 @@ class DashaService {
 
       final isRunningAtStart =
           sookStart <= elapsedDays && sookEnd > elapsedDays;
-      final remainingDays =
-          isRunningAtStart ? (sookEnd - elapsedDays) : sookshmaFullDays;
-      final elapsedInThisSook =
-          isRunningAtStart ? (elapsedDays - sookStart) : 0.0;
+      final remainingDays = isRunningAtStart
+          ? (sookEnd - elapsedDays)
+          : sookshmaFullDays;
+      final elapsedInThisSook = isRunningAtStart
+          ? (elapsedDays - sookStart)
+          : 0.0;
 
       final duration = Duration(
         milliseconds: (remainingDays * 86400000).round(),
@@ -414,8 +421,9 @@ class DashaService {
 
       final isRunningAtStart =
           pranaStart <= elapsedDays && pranaEnd > elapsedDays;
-      final remainingDays =
-          isRunningAtStart ? (pranaEnd - elapsedDays) : pranaFullDays;
+      final remainingDays = isRunningAtStart
+          ? (pranaEnd - elapsedDays)
+          : pranaFullDays;
 
       final duration = Duration(
         milliseconds: (remainingDays * 86400000).round(),
@@ -460,8 +468,9 @@ class DashaService {
       for (var i = 0; i < 8; i++) {
         final idx = (startingYoginiIndex + i) % 8;
         final yogini = Yogini.values[idx];
-        final double durationDays =
-            (cycle == 0 && i == 0) ? balanceDays : yogini.years * 365.25;
+        final double durationDays = (cycle == 0 && i == 0)
+            ? balanceDays
+            : yogini.years * 365.25;
         final durationMs = (durationDays * 86400000).round();
         final duration = Duration(milliseconds: durationMs);
         final endDate = currentDate.add(duration);
@@ -501,7 +510,7 @@ class DashaService {
       allMahadashas: mahadashas,
       precisionWarning: birthTimeUncertainty != null && birthTimeUncertainty > 0
           ? 'Birth time uncertain by $birthTimeUncertainty minutes. '
-              'Dasha timing may vary by up to ${(birthTimeUncertainty / 60 * 0.2).toStringAsFixed(1)} days.'
+                'Dasha timing may vary by up to ${(birthTimeUncertainty / 60 * 0.2).toStringAsFixed(1)} days.'
           : null,
     );
   }
@@ -702,8 +711,9 @@ class DashaService {
     final seventhSign = Rashi.fromIndex((lagnaSign.number + 6) % 12);
     final lagnaStrength = _calculateSignSourceStrength(lagnaSign, chart);
     final seventhStrength = _calculateSignSourceStrength(seventhSign, chart);
-    final startingSign =
-        lagnaStrength >= seventhStrength ? lagnaSign : seventhSign;
+    final startingSign = lagnaStrength >= seventhStrength
+        ? lagnaSign
+        : seventhSign;
 
     final sequence = <Rashi>[];
     final isOdd = startingSign.number % 2 != 0;
@@ -911,7 +921,8 @@ class DashaService {
 
     final firstDashaYears =
         ashtottariYears[ashtottariSequence[startingLordIndex]] ?? 6.0;
-    final balanceDays = firstDashaYears *
+    final balanceDays =
+        firstDashaYears *
         365.25 *
         (1.0 - (moonLongitude % nakshatraWidth / nakshatraWidth));
 
@@ -923,8 +934,9 @@ class DashaService {
       final planet = ashtottariSequence[lordIdx];
       final years = ashtottariYears[planet] ?? 6.0;
       final durationDays = i == 0 ? balanceDays : years * 365.25;
-      final duration =
-          Duration(milliseconds: (durationDays * 86400000).round());
+      final duration = Duration(
+        milliseconds: (durationDays * 86400000).round(),
+      );
       final endDate = currentDate.add(duration);
 
       final subPeriods = levels >= 2
@@ -1033,15 +1045,17 @@ class DashaService {
     final portionRemaining = 1.0 - (posInPada / padaWidth);
     final firstDashaYears = _getKalachakraYears(sequence.first);
     final balanceDays = firstDashaYears * 365.25 * portionRemaining;
-    final totalCycleYears =
-        sequence.map(_getKalachakraYears).reduce((a, b) => a + b);
+    final totalCycleYears = sequence
+        .map(_getKalachakraYears)
+        .reduce((a, b) => a + b);
 
     for (var idx = 0; idx < sequence.length; idx++) {
       final sign = sequence[idx];
       final years = _getKalachakraYears(sign);
       final durationDays = (idx == 0) ? balanceDays : years * 365.25;
-      final duration =
-          Duration(milliseconds: (durationDays * 86400000).round());
+      final duration = Duration(
+        milliseconds: (durationDays * 86400000).round(),
+      );
       final endDate = currentDate.add(duration);
 
       List<DashaPeriod> antardashas = [];
@@ -1233,7 +1247,8 @@ class DashaService {
 
   double _calculateSignSourceStrength(Rashi sign, VedicChart chart) {
     var strength = 0.0;
-    strength += chart.planets.values
+    strength +=
+        chart.planets.values
             .where((p) => Rashi.fromLongitude(p.longitude) == sign)
             .length *
         10.0;

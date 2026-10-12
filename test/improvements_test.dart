@@ -56,8 +56,10 @@ void main() {
       expect(pos1.latitude, equals(pos2.latitude));
 
       // Second call should run in almost 0 milliseconds due to caching
-      expect(stopwatch2.elapsedMilliseconds <= stopwatch1.elapsedMilliseconds,
-          isTrue);
+      expect(
+        stopwatch2.elapsedMilliseconds <= stopwatch1.elapsedMilliseconds,
+        isTrue,
+      );
 
       // Verify clearCache clears it
       jyotish.clearCache();
@@ -119,11 +121,17 @@ void main() {
 
       expect(periods, isNotEmpty);
       expect(
-          periods.first.level, equals(0)); // First period should be a Mahadasha
+        periods.first.level,
+        equals(0),
+      ); // First period should be a Mahadasha
       expect(
-          periods.any((p) => p.level == 1), isTrue); // Should yield Antardashas
-      expect(periods.any((p) => p.level == 2),
-          isTrue); // Should yield Pratyantardashas
+        periods.any((p) => p.level == 1),
+        isTrue,
+      ); // Should yield Antardashas
+      expect(
+        periods.any((p) => p.level == 2),
+        isTrue,
+      ); // Should yield Pratyantardashas
 
       // Checking chronology of emitted periods
       for (var i = 0; i < periods.length - 1; i++) {
@@ -131,9 +139,10 @@ void main() {
         final next = periods[i + 1];
         if (current.level == next.level) {
           expect(
-              current.endDate.isBefore(next.startDate) ||
-                  current.endDate == next.startDate,
-              isTrue);
+            current.endDate.isBefore(next.startDate) ||
+                current.endDate == next.startDate,
+            isTrue,
+          );
         }
       }
     });

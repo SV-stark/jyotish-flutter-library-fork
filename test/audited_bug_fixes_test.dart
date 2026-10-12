@@ -47,7 +47,10 @@ void main() {
 
       // Verify house 1 bindus count from Ascendant sign, not Aries
       final ascSign = (chart.houses.ascendant / 30).floor() % 12;
-      expect(aav.getTotalBindusForHouse(1), equals(aav.sarvashtakavarga.bindus[ascSign]));
+      expect(
+        aav.getTotalBindusForHouse(1),
+        equals(aav.sarvashtakavarga.bindus[ascSign]),
+      );
     });
 
     test('2. Trikona Shodhana adheres strictly to BPHS Ch. 68 zero preservation rule', () {
@@ -79,7 +82,9 @@ void main() {
 
     test('4. Shadbala Chesta Bala is 0.0 for retrograde and Moon does not double-count Paksha Bala', () async {
       final jyotish = Jyotish();
-      final shadbalaMap = await jyotish.systems.shadbala.calculateShadbala(chart);
+      final shadbalaMap = await jyotish.systems.shadbala.calculateShadbala(
+        chart,
+      );
 
       // Moon Chesta Bala must be 0.0
       final moonResult = shadbalaMap[Planet.moon]!;
@@ -112,7 +117,10 @@ void main() {
       );
       expect(yogini.allMahadashas.first.level, equals(0));
       expect(yogini.allMahadashas.first.subPeriods.first.level, equals(1));
-      expect(yogini.allMahadashas.first.subPeriods.first.subPeriods.first.level, equals(2));
+      expect(
+        yogini.allMahadashas.first.subPeriods.first.subPeriods.first.level,
+        equals(2),
+      );
 
       // Ashtottari level bookkeeping
       final ashtottari = jyotish.systems.dasha.getAshtottariDasha(
@@ -124,7 +132,10 @@ void main() {
       expect(ashtottari.allMahadashas.first.subPeriods.first.level, equals(1));
 
       // Kalachakra level bookkeeping
-      final kalachakra = jyotish.systems.dasha.getKalachakraDasha(chart, levels: 2);
+      final kalachakra = jyotish.systems.dasha.getKalachakraDasha(
+        chart,
+        levels: 2,
+      );
       expect(kalachakra.allMahadashas.first.level, equals(0));
       expect(kalachakra.allMahadashas.first.subPeriods.first.level, equals(1));
 
@@ -132,7 +143,10 @@ void main() {
       final chara = jyotish.systems.dasha.calculateCharaDasha(chart, levels: 3);
       expect(chara.allMahadashas.first.level, equals(0));
       expect(chara.allMahadashas.first.subPeriods.first.level, equals(1));
-      expect(chara.allMahadashas.first.subPeriods.first.subPeriods.first.level, equals(2));
+      expect(
+        chara.allMahadashas.first.subPeriods.first.subPeriods.first.level,
+        equals(2),
+      );
 
       // Narayana dasha levels
       final narayana = jyotish.systems.dasha.getNarayanaDasha(chart, levels: 2);
@@ -140,49 +154,58 @@ void main() {
       expect(narayana.allMahadashas.first.subPeriods.first.level, equals(1));
     });
 
-    test('6. Lunar month calculations correctly distinguish Amanta vs Purnimanta', () async {
-      final jyotish = Jyotish();
-      final amanta = await jyotish.getAmantaMasa(
-        dateTime: DateTime(2026, 5, 2),
-        location: location,
-      );
-      final purnimanta = await jyotish.getPurnimantaMasa(
-        dateTime: DateTime(2026, 5, 2),
-        location: location,
-      );
+    test(
+      '6. Lunar month calculations correctly distinguish Amanta vs Purnimanta',
+      () async {
+        final jyotish = Jyotish();
+        final amanta = await jyotish.getAmantaMasa(
+          dateTime: DateTime(2026, 5, 2),
+          location: location,
+        );
+        final purnimanta = await jyotish.getPurnimantaMasa(
+          dateTime: DateTime(2026, 5, 2),
+          location: location,
+        );
 
-      // On May 2, 2026 (Sun in Aries, Krishna Paksha Pratipada):
-      // Amanta month is Vaishakha, Purnimanta month is Jyeshtha
-      expect(amanta.month.sanskrit, equals('Vaishakha'));
-      expect(purnimanta.month.sanskrit, equals('Jyeshtha'));
-    });
+        // On May 2, 2026 (Sun in Aries, Krishna Paksha Pratipada):
+        // Amanta month is Vaishakha, Purnimanta month is Jyeshtha
+        expect(amanta.month.sanskrit, equals('Vaishakha'));
+        expect(purnimanta.month.sanskrit, equals('Jyeshtha'));
+      },
+    );
 
-    test('7. BhavaStrengthCategory virupas and Kalachakra duration consistency', () async {
-      expect(BhavaStrengthCategory.veryStrong.minStrength, equals(480));
-      expect(BhavaStrengthCategory.strong.minStrength, equals(420));
-      expect(BhavaStrengthCategory.moderate.minStrength, equals(360));
-      expect(BhavaStrengthCategory.weak.minStrength, equals(300));
-      expect(BhavaStrengthCategory.veryWeak.maxStrength, equals(300));
+    test(
+      '7. BhavaStrengthCategory virupas and Kalachakra duration consistency',
+      () async {
+        expect(BhavaStrengthCategory.veryStrong.minStrength, equals(480));
+        expect(BhavaStrengthCategory.strong.minStrength, equals(420));
+        expect(BhavaStrengthCategory.moderate.minStrength, equals(360));
+        expect(BhavaStrengthCategory.weak.minStrength, equals(300));
+        expect(BhavaStrengthCategory.veryWeak.maxStrength, equals(300));
 
-      final jyotish = Jyotish();
-      final kalachakra = jyotish.systems.dasha.getKalachakraDasha(chart, levels: 2);
-      for (final md in kalachakra.allMahadashas) {
-        expect(md.endDate, equals(md.startDate.add(md.duration)));
-        for (final ad in md.subPeriods) {
-          expect(ad.endDate, equals(ad.startDate.add(ad.duration)));
+        final jyotish = Jyotish();
+        final kalachakra = jyotish.systems.dasha.getKalachakraDasha(
+          chart,
+          levels: 2,
+        );
+        for (final md in kalachakra.allMahadashas) {
+          expect(md.endDate, equals(md.startDate.add(md.duration)));
+          for (final ad in md.subPeriods) {
+            expect(ad.endDate, equals(ad.startDate.add(ad.duration)));
+          }
         }
-      }
 
-      final transits = await jyotish.systems.transit.calculateTransits(
-        natalChart: chart,
-        transitDateTime: DateTime(2026, 5, 2),
-        location: location,
-      );
-      expect(transits.containsKey(Planet.meanNode), isTrue);
-      expect(transits.containsKey(Planet.ketu), isTrue);
-      final rahuTransit = transits[Planet.meanNode]!;
-      expect(rahuTransit.natalPosition, isNotNull);
-    });
+        final transits = await jyotish.systems.transit.calculateTransits(
+          natalChart: chart,
+          transitDateTime: DateTime(2026, 5, 2),
+          location: location,
+        );
+        expect(transits.containsKey(Planet.meanNode), isTrue);
+        expect(transits.containsKey(Planet.ketu), isTrue);
+        final rahuTransit = transits[Planet.meanNode]!;
+        expect(rahuTransit.natalPosition, isNotNull);
+      },
+    );
 
     test('8. Chart JSON preserves flags/sub-spans, DashaPeriod boundaries, and Yoga nature', () {
       // 1. Chart JSON roundtrip with calculationFlags
@@ -235,33 +258,72 @@ void main() {
 
       // D5 Panchamsa: Odd sign (Aries = 0): Aries(0), Aquarius(10), Sagittarius(8), Gemini(2), Libra(6)
       // Part 0 (0-6°): 0, Part 1 (6-12°): 10, Part 2 (12-18°): 8, Part 3 (18-24°): 2, Part 4 (24-30°): 6
-      expect(divService.calculateVargaLongitude(2.0, DivisionalChartType.d5) ~/ 30, equals(0));
-      expect(divService.calculateVargaLongitude(7.0, DivisionalChartType.d5) ~/ 30, equals(10));
-      expect(divService.calculateVargaLongitude(13.0, DivisionalChartType.d5) ~/ 30, equals(8));
-      expect(divService.calculateVargaLongitude(19.0, DivisionalChartType.d5) ~/ 30, equals(2));
-      expect(divService.calculateVargaLongitude(25.0, DivisionalChartType.d5) ~/ 30, equals(6));
+      expect(
+        divService.calculateVargaLongitude(2.0, DivisionalChartType.d5) ~/ 30,
+        equals(0),
+      );
+      expect(
+        divService.calculateVargaLongitude(7.0, DivisionalChartType.d5) ~/ 30,
+        equals(10),
+      );
+      expect(
+        divService.calculateVargaLongitude(13.0, DivisionalChartType.d5) ~/ 30,
+        equals(8),
+      );
+      expect(
+        divService.calculateVargaLongitude(19.0, DivisionalChartType.d5) ~/ 30,
+        equals(2),
+      );
+      expect(
+        divService.calculateVargaLongitude(25.0, DivisionalChartType.d5) ~/ 30,
+        equals(6),
+      );
 
       // D5 Panchamsa: Even sign (Taurus = 1): Taurus(1), Virgo(5), Pisces(11), Capricorn(9), Scorpio(7)
-      expect(divService.calculateVargaLongitude(32.0, DivisionalChartType.d5) ~/ 30, equals(1));
-      expect(divService.calculateVargaLongitude(37.0, DivisionalChartType.d5) ~/ 30, equals(5));
-      expect(divService.calculateVargaLongitude(43.0, DivisionalChartType.d5) ~/ 30, equals(11));
-      expect(divService.calculateVargaLongitude(49.0, DivisionalChartType.d5) ~/ 30, equals(9));
-      expect(divService.calculateVargaLongitude(55.0, DivisionalChartType.d5) ~/ 30, equals(7));
+      expect(
+        divService.calculateVargaLongitude(32.0, DivisionalChartType.d5) ~/ 30,
+        equals(1),
+      );
+      expect(
+        divService.calculateVargaLongitude(37.0, DivisionalChartType.d5) ~/ 30,
+        equals(5),
+      );
+      expect(
+        divService.calculateVargaLongitude(43.0, DivisionalChartType.d5) ~/ 30,
+        equals(11),
+      );
+      expect(
+        divService.calculateVargaLongitude(49.0, DivisionalChartType.d5) ~/ 30,
+        equals(9),
+      );
+      expect(
+        divService.calculateVargaLongitude(55.0, DivisionalChartType.d5) ~/ 30,
+        equals(7),
+      );
 
       // D30 Trimsamsa: Proportional degree scaling within unequal spans
       // In Aries (odd sign):
       // 2.0° -> span [0, 5] (width 5), Aries (0), degree = (2.0 / 5.0) * 30.0 = 12.0°
-      final lon2 = divService.calculateVargaLongitude(2.0, DivisionalChartType.d30);
+      final lon2 = divService.calculateVargaLongitude(
+        2.0,
+        DivisionalChartType.d30,
+      );
       expect(lon2 ~/ 30, equals(0));
       expect(lon2 % 30, closeTo(12.0, 1e-6));
 
       // 14.0° in Aries -> span [10, 18] (width 8), Sagittarius (8), degree = (4.0 / 8.0) * 30.0 = 15.0°
-      final lon14 = divService.calculateVargaLongitude(14.0, DivisionalChartType.d30);
+      final lon14 = divService.calculateVargaLongitude(
+        14.0,
+        DivisionalChartType.d30,
+      );
       expect(lon14 ~/ 30, equals(8));
       expect(lon14 % 30, closeTo(15.0, 1e-6));
 
       // 32.5° (2.5° in Taurus, even sign) -> span [0, 5] (width 5), Taurus (1), degree = (2.5 / 5.0) * 30.0 = 15.0°
-      final lon32 = divService.calculateVargaLongitude(32.5, DivisionalChartType.d30);
+      final lon32 = divService.calculateVargaLongitude(
+        32.5,
+        DivisionalChartType.d30,
+      );
       expect(lon32 ~/ 30, equals(1));
       expect(lon32 % 30, closeTo(15.0, 1e-6));
     });

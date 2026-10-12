@@ -233,7 +233,9 @@ void main() {
       // Verify conversion back to Gregorian DateTime
       final convertedBack = vt.toDateTime();
       expect(
-          convertedBack.difference(now.toLocal()).inSeconds.abs() <= 5, isTrue);
+        convertedBack.difference(now.toLocal()).inSeconds.abs() <= 5,
+        isTrue,
+      );
     });
   });
 }

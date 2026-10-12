@@ -66,7 +66,7 @@ class HouseSystem {
       longitude,
       'longitude',
       'No house interval contains this longitude. The house cusps are '
-      'malformed (unsorted or containing duplicates): $cusps',
+          'malformed (unsorted or containing duplicates): $cusps',
     );
   }
 
@@ -90,11 +90,11 @@ class HouseSystem {
 
   /// Converts this HouseSystem to a JSON map.
   Map<String, dynamic> toJson() => {
-        'system': system,
-        'ascendant': ascendant,
-        'midheaven': midheaven,
-        'cusps': cusps,
-      };
+    'system': system,
+    'ascendant': ascendant,
+    'midheaven': midheaven,
+    'cusps': cusps,
+  };
 
   /// Creates a HouseSystem instance from a JSON map.
   factory HouseSystem.fromJson(Map<String, dynamic> json) {
@@ -187,16 +187,16 @@ class KetuPosition {
 
   /// PlanetPosition representation of Ketu
   PlanetPosition get position => PlanetPosition(
-        planet: Planet.ketu,
-        dateTime: rahuPosition.dateTime,
-        longitude: longitude,
-        latitude: latitude,
-        distance: distance,
-        longitudeSpeed: longitudeSpeed,
-        latitudeSpeed: -rahuPosition.latitudeSpeed,
-        distanceSpeed: rahuPosition.distanceSpeed,
-        isRetrograde: isRetrograde,
-      );
+    planet: Planet.ketu,
+    dateTime: rahuPosition.dateTime,
+    longitude: longitude,
+    latitude: latitude,
+    distance: distance,
+    longitudeSpeed: longitudeSpeed,
+    latitudeSpeed: -rahuPosition.latitudeSpeed,
+    distanceSpeed: rahuPosition.distanceSpeed,
+    isRetrograde: isRetrograde,
+  );
 
   /// Ketu always moves retrograde (like Rahu)
   bool get isRetrograde => true;
@@ -244,16 +244,16 @@ class KetuPosition {
 
   /// Converts this KetuPosition to a JSON map.
   Map<String, dynamic> toJson() => {
-        'longitude': longitude,
-        'latitude': latitude,
-        'distance': distance,
-        'longitudeSpeed': longitudeSpeed,
-        'isRetrograde': isRetrograde,
-        'zodiacSign': zodiacSign,
-        'positionInSign': positionInSign,
-        'nakshatra': nakshatra,
-        'nakshatraPada': nakshatraPada,
-      };
+    'longitude': longitude,
+    'latitude': latitude,
+    'distance': distance,
+    'longitudeSpeed': longitudeSpeed,
+    'isRetrograde': isRetrograde,
+    'zodiacSign': zodiacSign,
+    'positionInSign': positionInSign,
+    'nakshatra': nakshatra,
+    'nakshatraPada': nakshatraPada,
+  };
 
   static const List<String> _zodiacSigns = [
     'Aries',
@@ -414,17 +414,17 @@ class VedicPlanetInfo {
 
   /// Converts this VedicPlanetInfo to a JSON map.
   Map<String, dynamic> toJson() => {
-        'planet': position.planet.displayName,
-        'house': house,
-        'dignity': dignity.english,
-        'dignitySanskrit': dignity.sanskrit,
-        'isCombust': isCombust,
-        'exaltationDegree': exaltationDegree,
-        'debilitationDegree': debilitationDegree,
-        if (positionInSign != null) 'positionInSign': positionInSign,
-        if (subSpan != null) 'subSpan': subSpan,
-        'position': position.toJson(),
-      };
+    'planet': position.planet.displayName,
+    'house': house,
+    'dignity': dignity.english,
+    'dignitySanskrit': dignity.sanskrit,
+    'isCombust': isCombust,
+    'exaltationDegree': exaltationDegree,
+    'debilitationDegree': debilitationDegree,
+    if (positionInSign != null) 'positionInSign': positionInSign,
+    if (subSpan != null) 'subSpan': subSpan,
+    'position': position.toJson(),
+  };
 
   /// Creates a VedicPlanetInfo instance from a JSON map.
   factory VedicPlanetInfo.fromJson(Map<String, dynamic> json) {
@@ -590,22 +590,22 @@ class VedicChart {
 
   /// Converts this VedicChart to a JSON map.
   Map<String, dynamic> toJson() => {
-        'dateTime': dateTime.toIso8601String(),
-        'location': location,
-        'latitude': latitude,
-        'longitude': longitudeCoord,
-        'altitude': altitude,
-        'ascendant': ascendant,
-        'ascendantSign': ascendantSign,
-        'houses': houses.toJson(),
-        'planets': planets.map(
-          (planet, info) => MapEntry(planet.displayName, info.toJson()),
-        ),
-        'rahu': rahu.toJson(),
-        'ketu': ketu.toJson(),
-        if (calculationFlags != null)
-          'calculationFlags': calculationFlags!.toJson(),
-      };
+    'dateTime': dateTime.toIso8601String(),
+    'location': location,
+    'latitude': latitude,
+    'longitude': longitudeCoord,
+    'altitude': altitude,
+    'ascendant': ascendant,
+    'ascendantSign': ascendantSign,
+    'houses': houses.toJson(),
+    'planets': planets.map(
+      (planet, info) => MapEntry(planet.displayName, info.toJson()),
+    ),
+    'rahu': rahu.toJson(),
+    'ketu': ketu.toJson(),
+    if (calculationFlags != null)
+      'calculationFlags': calculationFlags!.toJson(),
+  };
 
   /// Creates a VedicChart instance from a JSON map.
   factory VedicChart.fromJson(Map<String, dynamic> json) {
@@ -626,11 +626,14 @@ class VedicChart {
       planets[planet] = VedicPlanetInfo.fromJson(val as Map<String, dynamic>);
     });
 
-    final rahuInfo = VedicPlanetInfo.fromJson(json['rahu'] as Map<String, dynamic>);
+    final rahuInfo = VedicPlanetInfo.fromJson(
+      json['rahu'] as Map<String, dynamic>,
+    );
     final ketuInfo = KetuPosition(rahuPosition: rahuInfo.position);
     final calculationFlags = json['calculationFlags'] != null
         ? CalculationFlags.fromJson(
-            json['calculationFlags'] as Map<String, dynamic>)
+            json['calculationFlags'] as Map<String, dynamic>,
+          )
         : null;
 
     return VedicChart(
@@ -698,10 +701,7 @@ class VedicChart {
     if (originalSignIndex == null) return false;
 
     final d9Chart = (service ?? _defaultDivisionalService)
-        .calculateDivisionalChart(
-          this,
-          DivisionalChartType.d9,
-        );
+        .calculateDivisionalChart(this, DivisionalChartType.d9);
     final d9SignIndex = d9Chart.getPlanetSignIndex(planet);
     return originalSignIndex == d9SignIndex;
   }

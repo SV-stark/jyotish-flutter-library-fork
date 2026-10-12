@@ -15,8 +15,7 @@ class TajakaService {
     VedicChart annualChart,
     Planet planet1,
     Planet planet2,
-  ) =>
-      _detectYogas(annualChart, planet1, planet2);
+  ) => _detectYogas(annualChart, planet1, planet2);
 
   TajakaEnhancement calculateTajakaEnhancements({
     required VedicChart natalChart,
@@ -175,8 +174,7 @@ class TajakaService {
             planet1: varshesh,
             planet2: munthesh,
             isApplying: false,
-            interpretation:
-                'Separating Ishrafa between Annual Lord and Muntha Lord. Past efforts indicated.',
+            interpretation: 'Separating Ishrafa between Annual Lord and Muntha Lord. Past efforts indicated.',
           ),
         );
       }

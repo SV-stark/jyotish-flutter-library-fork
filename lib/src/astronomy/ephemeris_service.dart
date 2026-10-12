@@ -5,6 +5,7 @@ import 'package:ffi/ffi.dart';
 import '../bindings/swisseph_bindings.dart';
 import '../constants/planet_constants.dart';
 import '../exceptions/jyotish_exception.dart';
+
 import 'package:jyotish/src/models/calculation_flags.dart';
 import 'package:jyotish/src/models/geographic_location.dart';
 import 'package:jyotish/src/models/planet.dart';
@@ -62,7 +63,9 @@ class EphemerisService {
   }
 
   void _putInSunriseSunsetCache(
-      String key, (DateTime? sunrise, DateTime? sunset) value) {
+    String key,
+    (DateTime? sunrise, DateTime? sunset) value,
+  ) {
     if (_sunriseSunsetCache.containsKey(key)) {
       _sunriseSunsetCache.remove(key);
     } else if (_sunriseSunsetCache.length >= _maxCacheSize) {
@@ -193,8 +196,8 @@ class EphemerisService {
           // We calculate Rahu (Node) and add 180 degrees to get Ketu.
           final targetPlanet = planet == Planet.ketu
               ? (flags.nodeType == NodeType.trueNode
-                  ? Planet.trueNode
-                  : Planet.meanNode)
+                    ? Planet.trueNode
+                    : Planet.meanNode)
               : planet;
 
           final results = _bindings!.calculateUT(
@@ -279,7 +282,8 @@ class EphemerisService {
         : dateTime.toUtc();
 
     // Calculate hour as decimal
-    final hour = utc.hour +
+    final hour =
+        utc.hour +
         (utc.minute / 60.0) +
         (utc.second / 3600.0) +
         (utc.millisecond / 3600000.0);
@@ -516,7 +520,8 @@ class EphemerisService {
             // failure at high latitude (bad ephemeris data, parse error, empty
             // error buffer) as "circumpolar", converting real errors into a
             // bogus result via the caller's +/-6 h noon approximation.
-            final isCircumpolar = normalizedError.contains('circumpolar') ||
+            final isCircumpolar =
+                normalizedError.contains('circumpolar') ||
                 normalizedError.contains('always') ||
                 normalizedError.contains('no rise') ||
                 normalizedError.contains('no set') ||
@@ -847,7 +852,8 @@ class EphemerisService {
 
       // Filter by requested type if it's not EclipseType.any
       if (eclipseType != EclipseType.any) {
-        final isRequestedSolar = eclipseType == EclipseType.solar ||
+        final isRequestedSolar =
+            eclipseType == EclipseType.solar ||
             eclipseType == EclipseType.solarTotal ||
             eclipseType == EclipseType.solarPartial ||
             eclipseType == EclipseType.solarAnnular;

@@ -42,7 +42,10 @@ void main() {
       expect(jyotish.grahaAvastha, isA<GrahaAvasthaService>());
       expect(jyotish.houseStrength, isA<HouseStrengthService>());
       expect(jyotish.panchangStrength, isA<PanchangStrengthService>());
-      expect(jyotish.planetaryRelationship, isA<PlanetaryRelationshipService>());
+      expect(
+        jyotish.planetaryRelationship,
+        isA<PlanetaryRelationshipService>(),
+      );
       expect(jyotish.strengthAnalysis, isA<StrengthAnalysisService>());
       expect(jyotish.strengthReport, isA<StrengthReportService>());
       expect(jyotish.argala, isA<ArgalaService>());
@@ -61,37 +64,53 @@ void main() {
       expect(jyotish.transit, isA<TransitService>());
     });
 
-    test('JyotishSystems delegates directly to identical service instances', () {
-      expect(jyotish.systems.transit, same(jyotish.transit));
-      expect(jyotish.systems.dasha, same(jyotish.dasha));
-      expect(jyotish.systems.yoga, same(jyotish.yoga));
-      expect(jyotish.systems.dosha, same(jyotish.dosha));
-      expect(jyotish.systems.divisionalChart, same(jyotish.divisionalChart));
-      expect(jyotish.systems.ashtakavarga, same(jyotish.ashtakavarga));
-      expect(jyotish.systems.shadbala, same(jyotish.shadbala));
-      expect(jyotish.systems.varshapal, same(jyotish.varshapal));
-    });
+    test(
+      'JyotishSystems delegates directly to identical service instances',
+      () {
+        expect(jyotish.systems.transit, same(jyotish.transit));
+        expect(jyotish.systems.dasha, same(jyotish.dasha));
+        expect(jyotish.systems.yoga, same(jyotish.yoga));
+        expect(jyotish.systems.dosha, same(jyotish.dosha));
+        expect(jyotish.systems.divisionalChart, same(jyotish.divisionalChart));
+        expect(jyotish.systems.ashtakavarga, same(jyotish.ashtakavarga));
+        expect(jyotish.systems.shadbala, same(jyotish.shadbala));
+        expect(jyotish.systems.varshapal, same(jyotish.varshapal));
+      },
+    );
 
     test('Jyotish.getCurrentVarshaNumber static proxy works correctly', () {
-      expect(Jyotish.getCurrentVarshaNumber(DateTime(1987, 5, 1)), 1); // Prabhava
-      expect(Jyotish.getCurrentVarshaNumber(DateTime(2026, 5, 1)), 40); // Paraabhava
+      expect(
+        Jyotish.getCurrentVarshaNumber(DateTime(1987, 5, 1)),
+        1,
+      ); // Prabhava
+      expect(
+        Jyotish.getCurrentVarshaNumber(DateTime(2026, 5, 1)),
+        40,
+      ); // Paraabhava
     });
 
-    test('TajakaService public methods calculateSahams and detectYogas', () async {
-      const loc = GeographicLocation(latitude: 28.6139, longitude: 77.2090);
-      final chart = await jyotish.calculateVedicChart(
-        dateTime: DateTime(2026, 1, 1, 12, 0),
-        location: loc,
-      );
+    test(
+      'TajakaService public methods calculateSahams and detectYogas',
+      () async {
+        const loc = GeographicLocation(latitude: 28.6139, longitude: 77.2090);
+        final chart = await jyotish.calculateVedicChart(
+          dateTime: DateTime(2026, 1, 1, 12, 0),
+          location: loc,
+        );
 
-      final sahams = jyotish.tajaka.calculateSahams(chart);
-      expect(sahams.containsKey('Punya'), isTrue);
-      expect(sahams.containsKey('Vidya'), isTrue);
-      expect(sahams.length, 14);
+        final sahams = jyotish.tajaka.calculateSahams(chart);
+        expect(sahams.containsKey('Punya'), isTrue);
+        expect(sahams.containsKey('Vidya'), isTrue);
+        expect(sahams.length, 14);
 
-      final yogas = jyotish.tajaka.detectYogas(chart, Planet.sun, Planet.moon);
-      expect(yogas, isA<List<TajakaYoga>>());
-    });
+        final yogas = jyotish.tajaka.detectYogas(
+          chart,
+          Planet.sun,
+          Planet.moon,
+        );
+        expect(yogas, isA<List<TajakaYoga>>());
+      },
+    );
 
     test('SarvatobhadraService getVedhaNakshatras and getNakshatra', () {
       final sbc = jyotish.sarvatobhadra;

@@ -90,7 +90,8 @@ void main() {
           expect(
             table[planetEntry.key]?[otherEntry.key],
             otherEntry.value,
-            reason: '${planetEntry.key.displayName} towards '
+            reason:
+                '${planetEntry.key.displayName} towards '
                 '${otherEntry.key.displayName}',
           );
         }
@@ -197,8 +198,7 @@ void main() {
   });
 
   group('Bhinnashtakavarga fixed totals', () {
-    test('each planet donates its classical bindu count and the total is 337',
-        () async {
+    test('each planet donates its classical bindu count and the total is 337', () async {
       // B.V. Raman, Ashtakavarga System of Prediction, Ch. II: "The total
       // individual contribution of benefic points by any planet in any
       // horoscope will be the same respective figures as given. The sum total
@@ -231,11 +231,11 @@ void main() {
       final births = [
         (
           DateTime(1995, 8, 20, 10, 30),
-          const GeographicLocation(latitude: 28.6139, longitude: 77.2090)
+          const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
         ),
         (
           DateTime(1975, 11, 2, 6, 45),
-          const GeographicLocation(latitude: 51.5074, longitude: -0.1278)
+          const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
         ),
       ];
 

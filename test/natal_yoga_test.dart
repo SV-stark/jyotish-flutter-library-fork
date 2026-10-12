@@ -80,8 +80,7 @@ void main() {
       );
       final jupInfo = VedicPlanetInfo(
         position: jupPos,
-        house:
-            5, // 4 houses away from Moon (House 2), i.e., in Kendra from Moon (4th position)
+        house: 5, // 4 houses away from Moon (House 2), i.e., in Kendra from Moon (4th position)
         dignity: PlanetaryDignity.friendSign,
       );
 
@@ -206,7 +205,8 @@ void main() {
       expect(
         gajaKesari.isPresent,
         isFalse,
-        reason: 'Jupiter in Kendra from Moon without benefic support is not '
+        reason:
+            'Jupiter in Kendra from Moon without benefic support is not '
             'Gaja-Kesari Yoga',
       );
 
@@ -223,10 +223,7 @@ void main() {
       ); // Absent because only the Moon is in the 2nd from Sun (excludes Moon)
 
       final sunapha = detected.firstWhere((y) => y.key == 'sunaphaa_yoga');
-      expect(
-        sunapha.isPresent,
-        isFalse,
-      ); // No planets in 2nd from Moon (Gemini - House 3 is empty of traditional planets)
+      expect(sunapha.isPresent, isFalse); // No planets in 2nd from Moon (Gemini - House 3 is empty of traditional planets)
     });
 
     test('Gaja-Kesari Yoga requires a benefic to support Jupiter', () {
@@ -274,7 +271,12 @@ void main() {
           5,
           PlanetaryDignity.neutralSign,
         ),
-        Planet.venus: info(Planet.venus, 285.0, 10, PlanetaryDignity.friendSign),
+        Planet.venus: info(
+          Planet.venus,
+          285.0,
+          10,
+          PlanetaryDignity.friendSign,
+        ),
         Planet.mars: info(Planet.mars, 225.0, 8, PlanetaryDignity.ownSign),
         Planet.jupiter: info(
           Planet.jupiter,

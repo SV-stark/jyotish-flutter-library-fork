@@ -549,17 +549,7 @@ class MuhurtaConstants {
 
   /// Sarvartha Siddhi Yog mappings: Weekday (0=Sun) to Nakshatra numbers (1-27)
   static const Map<int, List<int>> sarvarthaSiddhiWeekdayNakshatras = {
-    0: [
-      1,
-      8,
-      13,
-      17,
-      12,
-      21,
-      26,
-      19,
-      4,
-    ], // Sun: Ashwini, Pushya, Hasta, Anuradha(Wait, 17 is Anuradha?), Moola, U.Phalguni, U.Ashada, U.Bhadrapada, Rohini
+    0: [1, 8, 13, 17, 12, 21, 26, 19, 4], // Sun: Ashwini, Pushya, Hasta, Anuradha(Wait, 17 is Anuradha?), Moola, U.Phalguni, U.Ashada, U.Bhadrapada, Rohini
     1: [4, 5, 8, 17, 22], // Mon: Rohini, Mrigashira, Pushya, Anuradha, Shravana
     2: [
       1,
