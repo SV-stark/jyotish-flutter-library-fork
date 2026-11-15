@@ -130,59 +130,63 @@ void main() {
       expect(nadi.getNadiCharacteristics(1), isNotEmpty);
     });
 
-    test('SpecialTransitService calculateSadeSati, calculateDhaiya, calculatePanchak', () async {
-      final sts = jyotish.specialTransit;
-      final sadeSati = await sts.calculateSadeSati(
-        natalMoonLongitude: 0.0, // Aries
-        transitSaturnLongitude: 335.0, // Pisces (12th -> rising)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(sadeSati.isActive, isTrue);
-      expect(sadeSati.phase, SadeSatiPhase.rising);
-      expect(sadeSati.transitedHouse, 12);
+    test(
+      'SpecialTransitService calculateSadeSati, calculateDhaiya, calculatePanchak',
+      () async {
+        final sts = jyotish.specialTransit;
+        final sadeSati = await sts.calculateSadeSati(
+          natalMoonLongitude: 0.0, // Aries
+          transitSaturnLongitude: 335.0, // Pisces (12th -> rising)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(sadeSati.isActive, isTrue);
+        expect(sadeSati.phase, SadeSatiPhase.rising);
+        expect(sadeSati.transitedHouse, 12);
 
-      final peakSadeSati = await sts.calculateSadeSati(
-        natalMoonLongitude: 10.0, // Aries
-        transitSaturnLongitude: 15.0, // Aries (1st -> peak)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(peakSadeSati.isActive, isTrue);
-      expect(peakSadeSati.phase, SadeSatiPhase.peak);
-      expect(peakSadeSati.transitedHouse, 1);
+        final peakSadeSati = await sts.calculateSadeSati(
+          natalMoonLongitude: 10.0, // Aries
+          transitSaturnLongitude: 15.0, // Aries (1st -> peak)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(peakSadeSati.isActive, isTrue);
+        expect(peakSadeSati.phase, SadeSatiPhase.peak);
+        expect(peakSadeSati.transitedHouse, 1);
 
-      final settingSadeSati = await sts.calculateSadeSati(
-        natalMoonLongitude: 10.0, // Aries
-        transitSaturnLongitude: 45.0, // Taurus (2nd -> setting)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(settingSadeSati.isActive, isTrue);
-      expect(settingSadeSati.phase, SadeSatiPhase.setting);
-      expect(settingSadeSati.transitedHouse, 2);
+        final settingSadeSati = await sts.calculateSadeSati(
+          natalMoonLongitude: 10.0, // Aries
+          transitSaturnLongitude: 45.0, // Taurus (2nd -> setting)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(settingSadeSati.isActive, isTrue);
+        expect(settingSadeSati.phase, SadeSatiPhase.setting);
+        expect(settingSadeSati.transitedHouse, 2);
 
-      final dhaiya = await sts.calculateDhaiya(
-        natalMoonLongitude: 0.0, // Aries
-        transitSaturnLongitude: 95.0, // Cancer (4th -> kantaka)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(dhaiya.isActive, isTrue);
-      expect(dhaiya.type, DhaiyaType.fourth);
-      expect(dhaiya.transitedHouse, 4);
+        final dhaiya = await sts.calculateDhaiya(
+          natalMoonLongitude: 0.0, // Aries
+          transitSaturnLongitude: 95.0, // Cancer (4th -> kantaka)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(dhaiya.isActive, isTrue);
+        expect(dhaiya.type, DhaiyaType.fourth);
+        expect(dhaiya.transitedHouse, 4);
 
-      final ashtamaDhaiya = await sts.calculateDhaiya(
-        natalMoonLongitude: 0.0, // Aries
-        transitSaturnLongitude: 215.0, // Scorpio (8th -> ashtama)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(ashtamaDhaiya.isActive, isTrue);
-      expect(ashtamaDhaiya.type, DhaiyaType.eighth);
-      expect(ashtamaDhaiya.transitedHouse, 8);
+        final ashtamaDhaiya = await sts.calculateDhaiya(
+          natalMoonLongitude: 0.0, // Aries
+          transitSaturnLongitude: 215.0, // Scorpio (8th -> ashtama)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(ashtamaDhaiya.isActive, isTrue);
+        expect(ashtamaDhaiya.type, DhaiyaType.eighth);
+        expect(ashtamaDhaiya.transitedHouse, 8);
 
-      final panchak = sts.calculatePanchak(
-        transitMoonLongitude: 310.0, // Aquarius (Dhanishta 2nd half to Revati)
-        checkDate: DateTime(2026, 1, 1),
-      );
-      expect(panchak.isActive, isTrue);
-    });
+        final panchak = sts.calculatePanchak(
+          transitMoonLongitude:
+              310.0, // Aquarius (Dhanishta 2nd half to Revati)
+          checkDate: DateTime(2026, 1, 1),
+        );
+        expect(panchak.isActive, isTrue);
+      },
+    );
 
     test('TransitService calculateTransitAspects public method', () async {
       const loc = GeographicLocation(latitude: 28.6139, longitude: 77.2090);

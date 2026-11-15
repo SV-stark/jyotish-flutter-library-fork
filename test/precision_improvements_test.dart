@@ -123,139 +123,142 @@ void main() {
       );
     });
 
-    test('Verify polar region fallback for sunrise/sunset (Improvement 3)', () async {
-      // Longyearbyen, Svalbard (Norway) - deep inside Arctic Circle
-      final polarLocation = const GeographicLocation(
-        latitude: 78.22,
-        longitude: 15.65,
-        altitude: 0.0,
-        timezone: 'Europe/Oslo',
-      );
-
-      // On June 21, the sun is always above the horizon (polar day)
-      // Swiss Ephemeris getSunriseSunset would return null
-      final date = DateTime(2026, 6, 21, 12, 0);
-      final panchanga = await panchangaService.calculatePanchanga(
-        dateTime: date,
-        location: polarLocation,
-      );
-
-      expect(panchanga.sunrise, isNotNull);
-      expect(panchanga.sunset, isNotNull);
-      expect(panchanga.sunset.isAfter(panchanga.sunrise), isTrue);
-      // It should be nominal 12-hour day split (6 hours before/after solar noon)
-      final duration = panchanga.sunset.difference(panchanga.sunrise);
-      expect(duration.inHours, equals(12));
-      print(
-        'Polar region fallback Sunrise: ${panchanga.sunrise}, Sunset: ${panchanga.sunset}',
-      );
-    });
-
     test(
-      'Verify double-precision junction guardrails (Improvement 5)',
+      'Verify polar region fallback for sunrise/sunset (Improvement 3)',
       () async {
-        // Create a chart copy where Sun is extremely close to sign boundary
-        final baseChart = await Jyotish().calculateVedicChart(
-          dateTime: DateTime(1990, 5, 15, 14, 30),
-          location: location,
-          flags: CalculationFlags.kp(),
-          houseSystem: 'P',
+        // Longyearbyen, Svalbard (Norway) - deep inside Arctic Circle
+        final polarLocation = const GeographicLocation(
+          latitude: 78.22,
+          longitude: 15.65,
+          altitude: 0.0,
+          timezone: 'Europe/Oslo',
         );
 
-        final sunInfo = baseChart.getPlanet(Planet.sun)!;
-        final boundaryPos = PlanetPosition(
-          planet: Planet.sun,
-          dateTime: sunInfo.position.dateTime,
-          longitude: 29.99999999999999, // extremely close to 30.0 (Taurus)
-          latitude: sunInfo.position.latitude,
-          distance: sunInfo.position.distance,
-          longitudeSpeed: sunInfo.position.longitudeSpeed,
-          latitudeSpeed: sunInfo.position.latitudeSpeed,
-          distanceSpeed: sunInfo.position.distanceSpeed,
-          declination: sunInfo.position.declination,
-          isCombust: sunInfo.position.isCombust,
-          isRetrograde: sunInfo.position.isRetrograde,
+        // On June 21, the sun is always above the horizon (polar day)
+        // Swiss Ephemeris getSunriseSunset would return null
+        final date = DateTime(2026, 6, 21, 12, 0);
+        final panchanga = await panchangaService.calculatePanchanga(
+          dateTime: date,
+          location: polarLocation,
         );
 
-        final boundaryPlanet = VedicPlanetInfo(
-          position: boundaryPos,
-          house: sunInfo.house,
-          dignity: sunInfo.dignity,
-          isCombust: sunInfo.isCombust,
-          exaltationDegree: sunInfo.exaltationDegree,
-          debilitationDegree: sunInfo.debilitationDegree,
-          positionInSign: 29.99999999999999,
-          subSpan: sunInfo.subSpan,
+        expect(panchanga.sunrise, isNotNull);
+        expect(panchanga.sunset, isNotNull);
+        expect(panchanga.sunset.isAfter(panchanga.sunrise), isTrue);
+        // It should be nominal 12-hour day split (6 hours before/after solar noon)
+        final duration = panchanga.sunset.difference(panchanga.sunrise);
+        expect(duration.inHours, equals(12));
+        print(
+          'Polar region fallback Sunrise: ${panchanga.sunrise}, Sunset: ${panchanga.sunset}',
         );
-
-        final modifiedChart = VedicChart(
-          dateTime: baseChart.dateTime,
-          location: baseChart.location,
-          latitude: baseChart.latitude,
-          longitudeCoord: baseChart.longitudeCoord,
-          altitude: baseChart.altitude,
-          houses: baseChart.houses,
-          planets: Map<Planet, VedicPlanetInfo>.from(baseChart.planets)
-            ..[Planet.sun] = boundaryPlanet,
-          rahu: baseChart.rahu,
-          ketu: baseChart.ketu,
-          calculationFlags: baseChart.calculationFlags,
-        );
-
-        // 1. Divisional Chart D9 Navamsha test
-        final divisionalChartService = DivisionalChartService();
-        final d9 = divisionalChartService.calculateDivisionalChart(
-          modifiedChart,
-          DivisionalChartType.d9,
-        );
-
-        // Without guardrail, 29.999... would floor down to Aries, resulting in D9 sign Sagittarius (8).
-        // With guardrail, it snaps to 30.0 (Taurus 0.0), resulting in D9 sign Leo (4).
-        expect((d9.getPlanet(Planet.sun)!.longitude / 30).floor(), equals(9));
-
-        // 2. KP Sign / Sign Lord transition test
-        final kpData = await kpService.calculateKPData(modifiedChart);
-        // Without guardrail, sign would be 1 (Aries) and signLord Mars.
-        // With guardrail, it snaps to 2 (Taurus) and signLord Venus.
-        expect(kpData.planetDivisions[Planet.sun]!.sign, equals(2));
-        expect(
-          kpData.planetDivisions[Planet.sun]!.signLord,
-          equals(Planet.venus),
-        );
-        print('Junction guardrails successfully snapped border coordinates.');
       },
     );
 
-    test('Verify specialized dasha systems: Chara, Narayana, Kalachakra (Improvement 8)', () async {
+    test('Verify double-precision junction guardrails (Improvement 5)', () async {
+      // Create a chart copy where Sun is extremely close to sign boundary
       final baseChart = await Jyotish().calculateVedicChart(
         dateTime: DateTime(1990, 5, 15, 14, 30),
         location: location,
+        flags: CalculationFlags.kp(),
+        houseSystem: 'P',
       );
 
-      // 1. Chara Dasha
-      final chara = await Jyotish().getCharaDasha(natalChart: baseChart);
-      expect(chara, isNotNull);
-      expect(chara.allMahadashas.length, equals(12));
-      print('Chara Dasha first period: ${chara.allMahadashas.first.rashi}');
-
-      // 2. Narayana Dasha
-      final narayana = await Jyotish().getNarayanaDasha(chart: baseChart);
-      expect(narayana, isNotNull);
-      expect(narayana.allMahadashas.length, equals(12));
-      print(
-        'Narayana Dasha first period: ${narayana.allMahadashas.first.rashi}',
+      final sunInfo = baseChart.getPlanet(Planet.sun)!;
+      final boundaryPos = PlanetPosition(
+        planet: Planet.sun,
+        dateTime: sunInfo.position.dateTime,
+        longitude: 29.99999999999999, // extremely close to 30.0 (Taurus)
+        latitude: sunInfo.position.latitude,
+        distance: sunInfo.position.distance,
+        longitudeSpeed: sunInfo.position.longitudeSpeed,
+        latitudeSpeed: sunInfo.position.latitudeSpeed,
+        distanceSpeed: sunInfo.position.distanceSpeed,
+        declination: sunInfo.position.declination,
+        isCombust: sunInfo.position.isCombust,
+        isRetrograde: sunInfo.position.isRetrograde,
       );
 
-      // 3. Kalachakra Dasha
-      final kalachakra = await Jyotish().getKalachakraDasha(
-        natalChart: baseChart,
+      final boundaryPlanet = VedicPlanetInfo(
+        position: boundaryPos,
+        house: sunInfo.house,
+        dignity: sunInfo.dignity,
+        isCombust: sunInfo.isCombust,
+        exaltationDegree: sunInfo.exaltationDegree,
+        debilitationDegree: sunInfo.debilitationDegree,
+        positionInSign: 29.99999999999999,
+        subSpan: sunInfo.subSpan,
       );
-      expect(kalachakra, isNotNull);
-      expect(kalachakra.allMahadashas, isNotEmpty);
-      print(
-        'Kalachakra Dasha first period: ${kalachakra.allMahadashas.first.rashi ?? kalachakra.allMahadashas.first.lord}',
+
+      final modifiedChart = VedicChart(
+        dateTime: baseChart.dateTime,
+        location: baseChart.location,
+        latitude: baseChart.latitude,
+        longitudeCoord: baseChart.longitudeCoord,
+        altitude: baseChart.altitude,
+        houses: baseChart.houses,
+        planets: Map<Planet, VedicPlanetInfo>.from(baseChart.planets)
+          ..[Planet.sun] = boundaryPlanet,
+        rahu: baseChart.rahu,
+        ketu: baseChart.ketu,
+        calculationFlags: baseChart.calculationFlags,
       );
+
+      // 1. Divisional Chart D9 Navamsha test
+      final divisionalChartService = DivisionalChartService();
+      final d9 = divisionalChartService.calculateDivisionalChart(
+        modifiedChart,
+        DivisionalChartType.d9,
+      );
+
+      // Without guardrail, 29.999... would floor down to Aries, resulting in D9 sign Sagittarius (8).
+      // With guardrail, it snaps to 30.0 (Taurus 0.0), resulting in D9 sign Leo (4).
+      expect((d9.getPlanet(Planet.sun)!.longitude / 30).floor(), equals(9));
+
+      // 2. KP Sign / Sign Lord transition test
+      final kpData = await kpService.calculateKPData(modifiedChart);
+      // Without guardrail, sign would be 1 (Aries) and signLord Mars.
+      // With guardrail, it snaps to 2 (Taurus) and signLord Venus.
+      expect(kpData.planetDivisions[Planet.sun]!.sign, equals(2));
+      expect(
+        kpData.planetDivisions[Planet.sun]!.signLord,
+        equals(Planet.venus),
+      );
+      print('Junction guardrails successfully snapped border coordinates.');
     });
+
+    test(
+      'Verify specialized dasha systems: Chara, Narayana, Kalachakra (Improvement 8)',
+      () async {
+        final baseChart = await Jyotish().calculateVedicChart(
+          dateTime: DateTime(1990, 5, 15, 14, 30),
+          location: location,
+        );
+
+        // 1. Chara Dasha
+        final chara = await Jyotish().getCharaDasha(natalChart: baseChart);
+        expect(chara, isNotNull);
+        expect(chara.allMahadashas.length, equals(12));
+        print('Chara Dasha first period: ${chara.allMahadashas.first.rashi}');
+
+        // 2. Narayana Dasha
+        final narayana = await Jyotish().getNarayanaDasha(chart: baseChart);
+        expect(narayana, isNotNull);
+        expect(narayana.allMahadashas.length, equals(12));
+        print(
+          'Narayana Dasha first period: ${narayana.allMahadashas.first.rashi}',
+        );
+
+        // 3. Kalachakra Dasha
+        final kalachakra = await Jyotish().getKalachakraDasha(
+          natalChart: baseChart,
+        );
+        expect(kalachakra, isNotNull);
+        expect(kalachakra.allMahadashas, isNotEmpty);
+        print(
+          'Kalachakra Dasha first period: ${kalachakra.allMahadashas.first.rashi ?? kalachakra.allMahadashas.first.lord}',
+        );
+      },
+    );
 
     test('Verify Muhurta suitability scoring engine (Improvement 10)', () async {
       final targetTime = DateTime(2026, 6, 20, 10, 0);

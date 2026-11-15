@@ -95,6 +95,26 @@ class CalculationFlags {
     nodeType: NodeType.trueNode,
   );
 
+  /// Jagannatha Hora (JHora / P.V.R. Narasimha Rao) V4.7+ default preset.
+  ///
+  /// System : **[AstrologicalSystem.traditional]**.
+  /// Uses True Pushya ayanamsa (`SE_SIDM_TRUE_PUSHYA`) and True Node.
+  factory CalculationFlags.jhora() => const CalculationFlags(
+    system: AstrologicalSystem.traditional,
+    siderealMode: SiderealMode.truePushya,
+    nodeType: NodeType.trueNode,
+  );
+
+  /// B.V. Raman classical preset.
+  ///
+  /// System : **[AstrologicalSystem.traditional]**.
+  /// Uses Raman ayanamsa (`SE_SIDM_RAMAN`) and Mean Node.
+  factory CalculationFlags.bvRaman() => const CalculationFlags(
+    system: AstrologicalSystem.traditional,
+    siderealMode: SiderealMode.raman,
+    nodeType: NodeType.meanNode,
+  );
+
   /// Creates flags for sidereal calculations with a custom ayanamsa.
   /// Defaults to the [AstrologicalSystem.traditional] paradigm.
   factory CalculationFlags.sidereal(SiderealMode mode) => CalculationFlags(

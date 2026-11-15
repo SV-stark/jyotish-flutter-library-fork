@@ -174,7 +174,8 @@ class TajakaService {
             planet1: varshesh,
             planet2: munthesh,
             isApplying: false,
-            interpretation: 'Separating Ishrafa between Annual Lord and Muntha Lord. Past efforts indicated.',
+            interpretation:
+                'Separating Ishrafa between Annual Lord and Muntha Lord. Past efforts indicated.',
           ),
         );
       }

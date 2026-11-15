@@ -594,6 +594,44 @@ class PanchangaService {
     return _calculateTithi(sunPos, moonPos);
   }
 
+  /// Determines whether the Tithi at [date]'s local sunrise is [TithiOccurrenceType.normal],
+  /// [TithiOccurrenceType.adhika] (spans two consecutive sunrises), or
+  /// [TithiOccurrenceType.kshaya] (skipped between today's and tomorrow's sunrise).
+  Future<TithiOccurrenceType> getTithiOccurrenceType({
+    required DateTime date,
+    required GeographicLocation location,
+  }) async {
+    final dayStart = DateTime(date.year, date.month, date.day);
+    final nextDayStart = dayStart.add(const Duration(days: 1));
+
+    final (srToday, _) = await _ephemerisService.getSunriseSunset(
+      date: dayStart,
+      location: location,
+    );
+    final (srTomorrow, _) = await _ephemerisService.getSunriseSunset(
+      date: nextDayStart,
+      location: location,
+    );
+
+    final todayAnchor = srToday ?? dayStart.add(const Duration(hours: 6));
+    final tomorrowAnchor =
+        srTomorrow ?? nextDayStart.add(const Duration(hours: 6));
+
+    final tithiToday = await getTithi(
+      dateTime: todayAnchor,
+      location: location,
+    );
+    final tithiTomorrow = await getTithi(
+      dateTime: tomorrowAnchor,
+      location: location,
+    );
+
+    final delta = (tithiTomorrow.number - tithiToday.number + 30) % 30;
+    if (delta == 0) return TithiOccurrenceType.adhika;
+    if (delta >= 2) return TithiOccurrenceType.kshaya;
+    return TithiOccurrenceType.normal;
+  }
+
   /// Gets the Yoga for a specific date.
   Future<YogaInfo> getYoga({
     required DateTime dateTime,

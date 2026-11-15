@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:jyotish/src/models/geographic_location.dart';
 import 'package:jyotish/src/muhurta/vedic_time.dart';
 
@@ -166,7 +166,12 @@ class _VedicDigitalClockState extends State<VedicDigitalClock> {
       animation: _clockController,
       builder: (context, _) {
         if (_clockController.isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: Text(
+              'Loading...',
+              style: TextStyle(color: Color(0xFF9E9E9E)),
+            ),
+          );
         }
 
         if (_clockController.errorMessage != null) {
@@ -174,7 +179,7 @@ class _VedicDigitalClockState extends State<VedicDigitalClock> {
             child: Text(
               'Error calculating Vedic time:\n${_clockController.errorMessage}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.redAccent),
+              style: const TextStyle(color: Color(0xFFFF5252)),
             ),
           );
         }
@@ -195,16 +200,18 @@ class _VedicDigitalClockState extends State<VedicDigitalClock> {
 
         final lStyle =
             widget.labelStyle ??
-            const TextStyle(fontSize: 14, color: Colors.grey);
+            const TextStyle(fontSize: 14, color: Color(0xFF9E9E9E));
 
         return Container(
           padding: widget.padding,
           decoration:
               widget.decoration ??
               BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: const Color(0xFF000000).withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: const Color(0xFF9E9E9E).withValues(alpha: 0.2),
+                ),
               ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -403,7 +410,9 @@ class _VedicAnalogClockState extends State<VedicAnalogClock> {
       return SizedBox(
         width: widget.size,
         height: widget.size,
-        child: const Center(child: CircularProgressIndicator()),
+        child: const Center(
+          child: Text('Loading...', style: TextStyle(color: Color(0xFF9E9E9E))),
+        ),
       );
     }
 
@@ -415,7 +424,7 @@ class _VedicAnalogClockState extends State<VedicAnalogClock> {
           child: Text(
             'Clock Error:\n$_errorMessage',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.redAccent),
+            style: const TextStyle(color: Color(0xFFFF5252)),
           ),
         ),
       );
@@ -444,7 +453,7 @@ class _VedicAnalogClockState extends State<VedicAnalogClock> {
             numberStyle:
                 widget.numberStyle ??
                 const TextStyle(
-                  color: Colors.white70,
+                  color: Color(0xB3FFFFFF),
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
@@ -587,7 +596,7 @@ class _VedicClockPainter extends CustomPainter {
 
     // 6. Draw center spindle pin
     final centerPinPaint = Paint()
-      ..color = Colors.white
+      ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, 6.0, centerPinPaint);
 

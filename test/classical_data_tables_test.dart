@@ -198,70 +198,74 @@ void main() {
   });
 
   group('Bhinnashtakavarga fixed totals', () {
-    test('each planet donates its classical bindu count and the total is 337', () async {
-      // B.V. Raman, Ashtakavarga System of Prediction, Ch. II: "The total
-      // individual contribution of benefic points by any planet in any
-      // horoscope will be the same respective figures as given. The sum total
-      // of benefic points of all planets will be 337 for any horoscope. This
-      // is constant."
-      //
-      // These totals are a hard checksum on the ~60 rows of house lists in
-      // ashtakavarga.dart: if a row is transcribed wrong the total moves.
-      const classicalTotals = <Planet, int>{
-        Planet.sun: 48,
-        Planet.moon: 49,
-        Planet.mars: 39,
-        Planet.mercury: 54,
-        Planet.jupiter: 56,
-        Planet.venus: 52,
-        Planet.saturn: 39,
-      };
-
-      expect(
-        classicalTotals.values.reduce((a, b) => a + b),
-        337,
-        reason: 'the seven fixed totals must sum to the Sarvashtakavarga total',
-      );
-
-      final jyotish = Jyotish();
-      await jyotish.initialize();
-
-      // Two unrelated births: the totals must be identical, because they are a
-      // property of the tables and not of the chart.
-      final births = [
-        (
-          DateTime(1995, 8, 20, 10, 30),
-          const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
-        ),
-        (
-          DateTime(1975, 11, 2, 6, 45),
-          const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
-        ),
-      ];
-
-      for (final (dateTime, location) in births) {
-        final chart = await jyotish.calculateVedicChart(
-          dateTime: dateTime,
-          location: location,
-        );
-        final aav = jyotish.systems.ashtakavarga.calculateAshtakavarga(chart);
-
-        classicalTotals.forEach((planet, expectedTotal) {
-          expect(
-            aav.bhinnashtakavarga[planet]!.totalBindus,
-            expectedTotal,
-            reason: '${planet.displayName} BAV total on $dateTime',
-          );
-        });
+    test(
+      'each planet donates its classical bindu count and the total is 337',
+      () async {
+        // B.V. Raman, Ashtakavarga System of Prediction, Ch. II: "The total
+        // individual contribution of benefic points by any planet in any
+        // horoscope will be the same respective figures as given. The sum total
+        // of benefic points of all planets will be 337 for any horoscope. This
+        // is constant."
+        //
+        // These totals are a hard checksum on the ~60 rows of house lists in
+        // ashtakavarga.dart: if a row is transcribed wrong the total moves.
+        const classicalTotals = <Planet, int>{
+          Planet.sun: 48,
+          Planet.moon: 49,
+          Planet.mars: 39,
+          Planet.mercury: 54,
+          Planet.jupiter: 56,
+          Planet.venus: 52,
+          Planet.saturn: 39,
+        };
 
         expect(
-          aav.sarvashtakavarga.bindus.reduce((a, b) => a + b),
+          classicalTotals.values.reduce((a, b) => a + b),
           337,
-          reason: 'Sarvashtakavarga total on $dateTime',
+          reason:
+              'the seven fixed totals must sum to the Sarvashtakavarga total',
         );
-        expect(aav.sarvashtakavarga.total, 337);
-      }
-    });
+
+        final jyotish = Jyotish();
+        await jyotish.initialize();
+
+        // Two unrelated births: the totals must be identical, because they are a
+        // property of the tables and not of the chart.
+        final births = [
+          (
+            DateTime(1995, 8, 20, 10, 30),
+            const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
+          ),
+          (
+            DateTime(1975, 11, 2, 6, 45),
+            const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
+          ),
+        ];
+
+        for (final (dateTime, location) in births) {
+          final chart = await jyotish.calculateVedicChart(
+            dateTime: dateTime,
+            location: location,
+          );
+          final aav = jyotish.systems.ashtakavarga.calculateAshtakavarga(chart);
+
+          classicalTotals.forEach((planet, expectedTotal) {
+            expect(
+              aav.bhinnashtakavarga[planet]!.totalBindus,
+              expectedTotal,
+              reason: '${planet.displayName} BAV total on $dateTime',
+            );
+          });
+
+          expect(
+            aav.sarvashtakavarga.bindus.reduce((a, b) => a + b),
+            337,
+            reason: 'Sarvashtakavarga total on $dateTime',
+          );
+          expect(aav.sarvashtakavarga.total, 337);
+        }
+      },
+    );
   });
 
   group('Minimum required Shadbala', () {

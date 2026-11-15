@@ -1,6 +1,24 @@
 import 'package:jyotish/src/models/planet.dart';
 import 'package:jyotish/src/panchanga/nakshatra.dart';
 
+/// Occurrence classification of a Tithi across consecutive sunrises.
+enum TithiOccurrenceType {
+  /// Standard Tithi — advances by 1 between consecutive sunrises.
+  normal('Normal'),
+
+  /// Adhika Tithi — the same Tithi prevails at two consecutive sunrises.
+  adhika('Adhika (Repeated)'),
+
+  /// Kshaya Tithi — a Tithi begins after today's sunrise and ends before tomorrow's sunrise.
+  kshaya('Kshaya (Omitted)');
+
+  const TithiOccurrenceType(this.displayName);
+  final String displayName;
+
+  @override
+  String toString() => displayName;
+}
+
 /// Represents the five limbs (Panchanga) of a day in Vedic astrology.
 /// Panchanga consists of Tithi, Nakshatra, Yoga, Karana, and Vara (weekday).
 class Panchanga {
@@ -298,7 +316,8 @@ class YogaDetails {
       rulingPlanet: Planet.saturn,
       description:
           'Supported or Pillar Yoga - Indication of support and foundation',
-      effects: 'Good for laying foundations, starting enterprises. Avoid confrontations.',
+      effects:
+          'Good for laying foundations, starting enterprises. Avoid confrontations.',
       recommendations: [
         'Construction',
         'Business start',
@@ -313,7 +332,8 @@ class YogaDetails {
       nature: YogaNature.benefic,
       rulingPlanet: Planet.mercury,
       description: 'Love or Affection Yoga - Indicates harmony and love',
-      effects: 'Excellent for relationships, artistic pursuits, and social activities.',
+      effects:
+          'Excellent for relationships, artistic pursuits, and social activities.',
       recommendations: ['Marriage', 'Social events', 'Art', 'Reconciliation'],
     ),
     // 3. Ayushman
@@ -339,7 +359,8 @@ class YogaDetails {
       nature: YogaNature.benefic,
       rulingPlanet: Planet.venus,
       description: 'Good Fortune Yoga - Indicates luck and prosperity',
-      effects: 'Excellent for starting new ventures, signing contracts, and education.',
+      effects:
+          'Excellent for starting new ventures, signing contracts, and education.',
       recommendations: ['New beginnings', 'Education', 'Commerce', 'Travel'],
     ),
     // 5. Shobhana
@@ -349,7 +370,8 @@ class YogaDetails {
       nature: YogaNature.benefic,
       rulingPlanet: Planet.sun,
       description: 'Splendor or Brilliance Yoga - Promotes beauty and success',
-      effects: 'Very auspicious for all activities, especially ceremonies and celebrations.',
+      effects:
+          'Very auspicious for all activities, especially ceremonies and celebrations.',
       recommendations: [
         'Marriage',
         'Ceremonies',
@@ -380,7 +402,8 @@ class YogaDetails {
       nature: YogaNature.benefic,
       rulingPlanet: Planet.mars,
       description: 'Good Work Yoga - Excellent for positive actions',
-      effects: 'Very favorable for all good works, charity, and virtuous activities.',
+      effects:
+          'Very favorable for all good works, charity, and virtuous activities.',
       recommendations: ['Charity', 'Religious acts', 'Good deeds', 'Learning'],
     ),
     // 8. Dhriti
@@ -446,7 +469,8 @@ class YogaDetails {
       nature: YogaNature.benefic,
       rulingPlanet: Planet.ketu,
       description: 'Fixed or Constant Yoga - Promotes stability',
-      effects: 'Very favorable for permanent arrangements and long-term commitments.',
+      effects:
+          'Very favorable for permanent arrangements and long-term commitments.',
       recommendations: [
         'Marriage',
         'Property purchase',

@@ -36,44 +36,47 @@ void main() {
       },
     );
 
-    test('2. Hora night sequence starts with 13th lord and maintains day-to-day chain', () {
-      final muhurta = MuhurtaService();
-      // Sunday with arbitrary sunrise 6:00, sunset 18:00
-      final date = DateTime(2026, 1, 4); // Sunday
-      final sunrise = DateTime(2026, 1, 4, 6, 0);
-      final sunset = DateTime(2026, 1, 4, 18, 0);
+    test(
+      '2. Hora night sequence starts with 13th lord and maintains day-to-day chain',
+      () {
+        final muhurta = MuhurtaService();
+        // Sunday with arbitrary sunrise 6:00, sunset 18:00
+        final date = DateTime(2026, 1, 4); // Sunday
+        final sunrise = DateTime(2026, 1, 4, 6, 0);
+        final sunset = DateTime(2026, 1, 4, 18, 0);
 
-      final periods = muhurta.getHoraPeriods(
-        date: date,
-        sunrise: sunrise,
-        sunset: sunset,
-      );
-      expect(periods.length, equals(24));
+        final periods = muhurta.getHoraPeriods(
+          date: date,
+          sunrise: sunrise,
+          sunset: sunset,
+        );
+        expect(periods.length, equals(24));
 
-      // Day Horas (0-11): Chaldean order starting from Sun:
-      // Sun(0), Ven(1), Merc(2), Moon(3), Sat(4), Jup(5), Mars(6), Sun(7), Ven(8), Merc(9), Moon(10), Sat(11)
-      expect(periods[0].lord, equals(Planet.sun));
-      expect(periods[11].lord, equals(Planet.saturn)); // 12th day hora
+        // Day Horas (0-11): Chaldean order starting from Sun:
+        // Sun(0), Ven(1), Merc(2), Moon(3), Sat(4), Jup(5), Mars(6), Sun(7), Ven(8), Merc(9), Moon(10), Sat(11)
+        expect(periods[0].lord, equals(Planet.sun));
+        expect(periods[11].lord, equals(Planet.saturn)); // 12th day hora
 
-      // Night Hora 1 (index 12): 13th lord in continuous sequence is Jupiter!
-      expect(periods[12].lord, equals(Planet.jupiter));
+        // Night Hora 1 (index 12): 13th lord in continuous sequence is Jupiter!
+        expect(periods[12].lord, equals(Planet.jupiter));
 
-      // Hour 23 (last night hora): Mercury
-      expect(periods[23].lord, equals(Planet.mercury));
+        // Hour 23 (last night hora): Mercury
+        expect(periods[23].lord, equals(Planet.mercury));
 
-      // The 25th hora (index 24) must lead to Monday's Moon:
-      const horaSequence = [
-        Planet.sun,
-        Planet.venus,
-        Planet.mercury,
-        Planet.moon,
-        Planet.saturn,
-        Planet.jupiter,
-        Planet.mars,
-      ];
-      final nextDayLord = horaSequence[(0 + 24) % 7];
-      expect(nextDayLord, equals(Planet.moon));
-    });
+        // The 25th hora (index 24) must lead to Monday's Moon:
+        const horaSequence = [
+          Planet.sun,
+          Planet.venus,
+          Planet.mercury,
+          Planet.moon,
+          Planet.saturn,
+          Planet.jupiter,
+          Planet.mars,
+        ];
+        final nextDayLord = horaSequence[(0 + 24) % 7];
+        expect(nextDayLord, equals(Planet.moon));
+      },
+    );
 
     test('3. KP Sub-Lord starts from star lord and not always Ketu', () {
       final jyotish = Jyotish();

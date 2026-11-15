@@ -117,37 +117,40 @@ void main() {
       expect(amantaOnMay2.month.sanskrit, 'Vaishakha');
     });
 
-    test('month name and Adhika verdict agree (both from one boundary)', () async {
-      const location = GeographicLocation(
-        latitude: 28.6139,
-        longitude: 85.3240,
-        timezone: 'Asia/Kathmandu',
-      );
+    test(
+      'month name and Adhika verdict agree (both from one boundary)',
+      () async {
+        const location = GeographicLocation(
+          latitude: 28.6139,
+          longitude: 85.3240,
+          timezone: 'Asia/Kathmandu',
+        );
 
-      // Previously the Adhika test used the bisected month boundary while the
-      // name came from a mean-rate estimate of the current Sun, so the two
-      // could disagree near a sankranti. They now share one boundary, which
-      // this exercises by checking that no result is self-contradictory.
-      for (var month = 1; month <= 12; month++) {
-        final date = DateTime(2026, month, 15, 6, 0);
-        for (final type in MasaType.values) {
-          final masa = await jyotish.getMasa(
-            dateTime: date,
-            location: location,
-            type: type,
-          );
-          expect(masa.type, type);
-          // A Nija month is by definition the month that follows an Adhika one,
-          // and an Adhika month shares its name with the Nija month after it.
-          // Those two labels can never describe the same month.
-          expect(
-            masa.adhikaType == AdhikaMasaType.adhika &&
-                masa.adhikaType == AdhikaMasaType.nija,
-            isFalse,
-          );
+        // Previously the Adhika test used the bisected month boundary while the
+        // name came from a mean-rate estimate of the current Sun, so the two
+        // could disagree near a sankranti. They now share one boundary, which
+        // this exercises by checking that no result is self-contradictory.
+        for (var month = 1; month <= 12; month++) {
+          final date = DateTime(2026, month, 15, 6, 0);
+          for (final type in MasaType.values) {
+            final masa = await jyotish.getMasa(
+              dateTime: date,
+              location: location,
+              type: type,
+            );
+            expect(masa.type, type);
+            // A Nija month is by definition the month that follows an Adhika one,
+            // and an Adhika month shares its name with the Nija month after it.
+            // Those two labels can never describe the same month.
+            expect(
+              masa.adhikaType == AdhikaMasaType.adhika &&
+                  masa.adhikaType == AdhikaMasaType.nija,
+              isFalse,
+            );
+          }
         }
-      }
-    });
+      },
+    );
   });
 
   group('DivisionalChartService cache bound', () {

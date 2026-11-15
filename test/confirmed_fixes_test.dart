@@ -9,223 +9,229 @@ void main() {
   });
 
   group('Confirmed Fixes Test Suite', () {
-    test('1. Transit aspect windows are non-inverted (startDate <= endDate) and exactOrb is non-negative', () async {
-      final location = const GeographicLocation(
-        latitude: 28.6139,
-        longitude: 77.2090,
-        altitude: 216.0,
-        timezone: 'Asia/Kolkata',
-      );
+    test(
+      '1. Transit aspect windows are non-inverted (startDate <= endDate) and exactOrb is non-negative',
+      () async {
+        final location = const GeographicLocation(
+          latitude: 28.6139,
+          longitude: 77.2090,
+          altitude: 216.0,
+          timezone: 'Asia/Kolkata',
+        );
 
-      final natalChart = await Jyotish().calculateVedicChart(
-        dateTime: DateTime(1990, 1, 1, 12, 0),
-        location: location,
-      );
+        final natalChart = await Jyotish().calculateVedicChart(
+          dateTime: DateTime(1990, 1, 1, 12, 0),
+          location: location,
+        );
 
-      final transits = await Jyotish().getTransitPositions(
-        natalChart: natalChart,
-        transitDateTime: DateTime(2026, 6, 1, 12, 0),
-        location: location,
-      );
+        final transits = await Jyotish().getTransitPositions(
+          natalChart: natalChart,
+          transitDateTime: DateTime(2026, 6, 1, 12, 0),
+          location: location,
+        );
 
-      expect(transits, isNotEmpty);
-      for (final entry in transits.entries) {
-        for (final aspect in entry.value.aspectsToNatal) {
+        expect(transits, isNotEmpty);
+        for (final entry in transits.entries) {
+          for (final aspect in entry.value.aspectsToNatal) {
+            expect(
+              aspect.exactOrb,
+              isNonNegative,
+              reason:
+                  'exactOrb must never be negative for ${entry.key} aspecting ${aspect.aspectedPlanet}',
+            );
+            expect(
+              aspect.exactOrb,
+              lessThanOrEqualTo(aspect.type.defaultOrb + 0.001),
+            );
+          }
+        }
+
+        final events = await Jyotish().getTransitEvents(
+          natalChart: natalChart,
+          startDate: DateTime(2026, 6, 1),
+          endDate: DateTime(2026, 6, 30),
+          location: location,
+        );
+
+        for (final event in events) {
           expect(
-            aspect.exactOrb,
-            isNonNegative,
+            event.startDate.isBefore(event.endDate) ||
+                event.startDate.isAtSameMomentAs(event.endDate),
+            isTrue,
             reason:
-                'exactOrb must never be negative for ${entry.key} aspecting ${aspect.aspectedPlanet}',
+                'Transit event window inverted: startDate ${event.startDate} is after endDate ${event.endDate}',
           );
           expect(
-            aspect.exactOrb,
-            lessThanOrEqualTo(aspect.type.defaultOrb + 0.001),
+            event.startDate.isBefore(event.exactDate) ||
+                event.startDate.isAtSameMomentAs(event.exactDate),
+            isTrue,
+          );
+          expect(
+            event.exactDate.isBefore(event.endDate) ||
+                event.exactDate.isAtSameMomentAs(event.endDate),
+            isTrue,
           );
         }
-      }
+      },
+    );
 
-      final events = await Jyotish().getTransitEvents(
-        natalChart: natalChart,
-        startDate: DateTime(2026, 6, 1),
-        endDate: DateTime(2026, 6, 30),
-        location: location,
-      );
+    test(
+      '2. Atmakaraka in DashaService matches JaiminiService with retrograde Rahu reverse degree',
+      () {
+        final now = DateTime(2026, 1, 1);
+        final houses = HouseSystem(
+          system: 'Whole Sign',
+          cusps: List.generate(12, (i) => i * 30.0),
+          ascendant: 15.0,
+          midheaven: 270.0,
+        );
 
-      for (final event in events) {
+        // Jupiter at 25° Aries (deg = 25.0)
+        final jupiterPos = PlanetPosition(
+          planet: Planet.jupiter,
+          dateTime: now,
+          longitude: 25.0,
+          latitude: 0.0,
+          distance: 5.0,
+          longitudeSpeed: 0.08,
+          latitudeSpeed: 0.0,
+          distanceSpeed: 0.0,
+        );
+
+        // Rahu at 28° Taurus (raw longitude % 30 = 28.0)
+        // Because Rahu moves in reverse, its traversed distance in the sign is 30 - 28 = 2.0°!
+        // Therefore Jupiter (25.0°) must win over Rahu (2.0°)!
+        final rahuPos = PlanetPosition(
+          planet: Planet.meanNode,
+          dateTime: now,
+          longitude: 58.0, // Taurus 28°
+          latitude: 0.0,
+          distance: 1.0,
+          longitudeSpeed: -0.05,
+          latitudeSpeed: 0.0,
+          distanceSpeed: 0.0,
+        );
+
+        final planets = <Planet, VedicPlanetInfo>{
+          Planet.sun: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.sun,
+              dateTime: now,
+              longitude: 10.0,
+              latitude: 0.0,
+              distance: 1.0,
+              longitudeSpeed: 1.0,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.moon: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.moon,
+              dateTime: now,
+              longitude: 12.0,
+              latitude: 0.0,
+              distance: 1.0,
+              longitudeSpeed: 13.0,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.mars: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.mars,
+              dateTime: now,
+              longitude: 14.0,
+              latitude: 0.0,
+              distance: 1.5,
+              longitudeSpeed: 0.5,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.mercury: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.mercury,
+              dateTime: now,
+              longitude: 16.0,
+              latitude: 0.0,
+              distance: 1.0,
+              longitudeSpeed: 1.2,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.jupiter: VedicPlanetInfo(
+            position: jupiterPos,
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.venus: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.venus,
+              dateTime: now,
+              longitude: 18.0,
+              latitude: 0.0,
+              distance: 0.7,
+              longitudeSpeed: 1.2,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          Planet.saturn: VedicPlanetInfo(
+            position: PlanetPosition(
+              planet: Planet.saturn,
+              dateTime: now,
+              longitude: 20.0,
+              latitude: 0.0,
+              distance: 9.5,
+              longitudeSpeed: 0.03,
+              latitudeSpeed: 0.0,
+              distanceSpeed: 0.0,
+            ),
+            house: 1,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+        };
+
+        final chart = VedicChart(
+          dateTime: now,
+          location: 'Delhi',
+          latitude: 28.6139,
+          longitudeCoord: 77.2090,
+          houses: houses,
+          planets: planets,
+          rahu: VedicPlanetInfo(
+            position: rahuPos,
+            house: 2,
+            dignity: PlanetaryDignity.ownSign,
+          ),
+          ketu: KetuPosition(rahuPosition: rahuPos),
+        );
+
+        final jaiminiAk = const JaiminiService().getAtmakaraka(chart);
         expect(
-          event.startDate.isBefore(event.endDate) ||
-              event.startDate.isAtSameMomentAs(event.endDate),
-          isTrue,
+          jaiminiAk,
+          equals(Planet.jupiter),
           reason:
-              'Transit event window inverted: startDate ${event.startDate} is after endDate ${event.endDate}',
+              'Jupiter has 25° in sign while Rahu traversed only 2° (30 - 28)',
         );
-        expect(
-          event.startDate.isBefore(event.exactDate) ||
-              event.startDate.isAtSameMomentAs(event.exactDate),
-          isTrue,
-        );
-        expect(
-          event.exactDate.isBefore(event.endDate) ||
-              event.exactDate.isAtSameMomentAs(event.endDate),
-          isTrue,
-        );
-      }
-    });
 
-    test('2. Atmakaraka in DashaService matches JaiminiService with retrograde Rahu reverse degree', () {
-      final now = DateTime(2026, 1, 1);
-      final houses = HouseSystem(
-        system: 'Whole Sign',
-        cusps: List.generate(12, (i) => i * 30.0),
-        ascendant: 15.0,
-        midheaven: 270.0,
-      );
-
-      // Jupiter at 25° Aries (deg = 25.0)
-      final jupiterPos = PlanetPosition(
-        planet: Planet.jupiter,
-        dateTime: now,
-        longitude: 25.0,
-        latitude: 0.0,
-        distance: 5.0,
-        longitudeSpeed: 0.08,
-        latitudeSpeed: 0.0,
-        distanceSpeed: 0.0,
-      );
-
-      // Rahu at 28° Taurus (raw longitude % 30 = 28.0)
-      // Because Rahu moves in reverse, its traversed distance in the sign is 30 - 28 = 2.0°!
-      // Therefore Jupiter (25.0°) must win over Rahu (2.0°)!
-      final rahuPos = PlanetPosition(
-        planet: Planet.meanNode,
-        dateTime: now,
-        longitude: 58.0, // Taurus 28°
-        latitude: 0.0,
-        distance: 1.0,
-        longitudeSpeed: -0.05,
-        latitudeSpeed: 0.0,
-        distanceSpeed: 0.0,
-      );
-
-      final planets = <Planet, VedicPlanetInfo>{
-        Planet.sun: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.sun,
-            dateTime: now,
-            longitude: 10.0,
-            latitude: 0.0,
-            distance: 1.0,
-            longitudeSpeed: 1.0,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.moon: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.moon,
-            dateTime: now,
-            longitude: 12.0,
-            latitude: 0.0,
-            distance: 1.0,
-            longitudeSpeed: 13.0,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.mars: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.mars,
-            dateTime: now,
-            longitude: 14.0,
-            latitude: 0.0,
-            distance: 1.5,
-            longitudeSpeed: 0.5,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.mercury: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.mercury,
-            dateTime: now,
-            longitude: 16.0,
-            latitude: 0.0,
-            distance: 1.0,
-            longitudeSpeed: 1.2,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.jupiter: VedicPlanetInfo(
-          position: jupiterPos,
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.venus: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.venus,
-            dateTime: now,
-            longitude: 18.0,
-            latitude: 0.0,
-            distance: 0.7,
-            longitudeSpeed: 1.2,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        Planet.saturn: VedicPlanetInfo(
-          position: PlanetPosition(
-            planet: Planet.saturn,
-            dateTime: now,
-            longitude: 20.0,
-            latitude: 0.0,
-            distance: 9.5,
-            longitudeSpeed: 0.03,
-            latitudeSpeed: 0.0,
-            distanceSpeed: 0.0,
-          ),
-          house: 1,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-      };
-
-      final chart = VedicChart(
-        dateTime: now,
-        location: 'Delhi',
-        latitude: 28.6139,
-        longitudeCoord: 77.2090,
-        houses: houses,
-        planets: planets,
-        rahu: VedicPlanetInfo(
-          position: rahuPos,
-          house: 2,
-          dignity: PlanetaryDignity.ownSign,
-        ),
-        ketu: KetuPosition(rahuPosition: rahuPos),
-      );
-
-      final jaiminiAk = const JaiminiService().getAtmakaraka(chart);
-      expect(
-        jaiminiAk,
-        equals(Planet.jupiter),
-        reason:
-            'Jupiter has 25° in sign while Rahu traversed only 2° (30 - 28)',
-      );
-
-      final dashaService = DashaService();
-      final narayana = dashaService.getNarayanaDasha(chart);
-      expect(narayana.allMahadashas, isNotEmpty);
-    });
+        final dashaService = DashaService();
+        final narayana = dashaService.getNarayanaDasha(chart);
+        expect(narayana.allMahadashas, isNotEmpty);
+      },
+    );
 
     test('3. Varshaphala samvatsara numbers cover full 1 to 60 cycle', () {
       // Check current year 2026 matches Prabhava (1987) epoch -> Year 40 (Parabhava)
@@ -421,217 +427,214 @@ void main() {
         expect(
           vajraPositive.isPresent,
           isTrue,
-          reason: 'Benefics in 1 & 7 and malefics in 4 & 10 must trigger Vajra Yoga under presence rule',
+          reason:
+              'Benefics in 1 & 7 and malefics in 4 & 10 must trigger Vajra Yoga under presence rule',
         );
       },
     );
 
-    test(
-      '5. Vipareetha Raja Yoga requires adverse cross-dusthana alignment',
-      () {
-        const yogaService = YogaService();
-        final now = DateTime(2026, 1, 1);
-        final houses = HouseSystem(
-          system: 'Whole Sign',
-          cusps: List.generate(12, (i) => i * 30.0), // Aries Lagna
-          ascendant: 15.0,
-          midheaven: 270.0,
-        );
+    test('5. Vipareetha Raja Yoga requires adverse cross-dusthana alignment', () {
+      const yogaService = YogaService();
+      final now = DateTime(2026, 1, 1);
+      final houses = HouseSystem(
+        system: 'Whole Sign',
+        cusps: List.generate(12, (i) => i * 30.0), // Aries Lagna
+        ascendant: 15.0,
+        midheaven: 270.0,
+      );
 
-        // Aries Lagna:
-        // 6th house is Virgo (Lord = Mercury)
-        // 8th house is Scorpio (Lord = Mars)
-        // 12th house is Pisces (Lord = Jupiter)
-        //
-        // Case A: Mercury in 6th house (swakshetra in Virgo), Mars in 1st, Jupiter in 1st.
-        // 6th lord in 6th alone should NOT trigger Vipareeta Raja Yoga!
-        final planetsCaseA = <Planet, VedicPlanetInfo>{
-          Planet.sun: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.sun,
-              dateTime: now,
-              longitude: 10.0,
-              latitude: 0,
-              distance: 1,
-              longitudeSpeed: 1,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.moon: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.moon,
-              dateTime: now,
-              longitude: 12.0,
-              latitude: 0,
-              distance: 1,
-              longitudeSpeed: 13,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.mars: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.mars,
-              dateTime: now,
-              longitude: 14.0,
-              latitude: 0,
-              distance: 1.5,
-              longitudeSpeed: 0.5,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.mercury: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.mercury,
-              dateTime: now,
-              longitude: 165.0, // Virgo, House 6
-              latitude: 0,
-              distance: 1,
-              longitudeSpeed: 1.2,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 6,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.jupiter: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.jupiter,
-              dateTime: now,
-              longitude: 18.0,
-              latitude: 0,
-              distance: 5,
-              longitudeSpeed: 0.08,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.venus: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.venus,
-              dateTime: now,
-              longitude: 20.0,
-              latitude: 0,
-              distance: 0.7,
-              longitudeSpeed: 1.2,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-          Planet.saturn: VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.saturn,
-              dateTime: now,
-              longitude: 22.0,
-              latitude: 0,
-              distance: 9.5,
-              longitudeSpeed: 0.03,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 1,
-            dignity: PlanetaryDignity.ownSign,
-          ),
-        };
-
-        final rahu = VedicPlanetInfo(
+      // Aries Lagna:
+      // 6th house is Virgo (Lord = Mercury)
+      // 8th house is Scorpio (Lord = Mars)
+      // 12th house is Pisces (Lord = Jupiter)
+      //
+      // Case A: Mercury in 6th house (swakshetra in Virgo), Mars in 1st, Jupiter in 1st.
+      // 6th lord in 6th alone should NOT trigger Vipareeta Raja Yoga!
+      final planetsCaseA = <Planet, VedicPlanetInfo>{
+        Planet.sun: VedicPlanetInfo(
           position: PlanetPosition(
-            planet: Planet.meanNode,
+            planet: Planet.sun,
             dateTime: now,
-            longitude: 50.0,
+            longitude: 10.0,
             latitude: 0,
             distance: 1,
-            longitudeSpeed: -0.05,
+            longitudeSpeed: 1,
             latitudeSpeed: 0,
             distanceSpeed: 0,
           ),
-          house: 2,
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.moon: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.moon,
+            dateTime: now,
+            longitude: 12.0,
+            latitude: 0,
+            distance: 1,
+            longitudeSpeed: 13,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.mars: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.mars,
+            dateTime: now,
+            longitude: 14.0,
+            latitude: 0,
+            distance: 1.5,
+            longitudeSpeed: 0.5,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.mercury: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.mercury,
+            dateTime: now,
+            longitude: 165.0, // Virgo, House 6
+            latitude: 0,
+            distance: 1,
+            longitudeSpeed: 1.2,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 6,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.jupiter: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.jupiter,
+            dateTime: now,
+            longitude: 18.0,
+            latitude: 0,
+            distance: 5,
+            longitudeSpeed: 0.08,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.venus: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.venus,
+            dateTime: now,
+            longitude: 20.0,
+            latitude: 0,
+            distance: 0.7,
+            longitudeSpeed: 1.2,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+        Planet.saturn: VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.saturn,
+            dateTime: now,
+            longitude: 22.0,
+            latitude: 0,
+            distance: 9.5,
+            longitudeSpeed: 0.03,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 1,
+          dignity: PlanetaryDignity.ownSign,
+        ),
+      };
+
+      final rahu = VedicPlanetInfo(
+        position: PlanetPosition(
+          planet: Planet.meanNode,
+          dateTime: now,
+          longitude: 50.0,
+          latitude: 0,
+          distance: 1,
+          longitudeSpeed: -0.05,
+          latitudeSpeed: 0,
+          distanceSpeed: 0,
+        ),
+        house: 2,
+        dignity: PlanetaryDignity.ownSign,
+      );
+
+      final chartA = VedicChart(
+        dateTime: now,
+        location: 'Delhi',
+        latitude: 28.6139,
+        longitudeCoord: 77.2090,
+        houses: houses,
+        planets: planetsCaseA,
+        rahu: rahu,
+        ketu: KetuPosition(rahuPosition: rahu.position),
+      );
+
+      final yogasA = yogaService.detectNatalYogas(chartA);
+      final vryA = yogasA.firstWhere((y) => y.key == 'vipareetha_raja_yoga');
+      expect(
+        vryA.isPresent,
+        isFalse,
+        reason: 'A lone 6th lord in 6th does not form Vipareeta Raja Yoga',
+      );
+
+      // Case B: Mercury (6th lord) in 8th house (Scorpio, 225°), Mars (8th lord) in 12th house (Pisces, 345°).
+      // Two trik lords in adverse dusthanas! Must form Vipareeta Raja Yoga!
+      final planetsCaseB = Map<Planet, VedicPlanetInfo>.from(planetsCaseA)
+        ..[Planet.mercury] = VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.mercury,
+            dateTime: now,
+            longitude: 225.0, // Scorpio, House 8
+            latitude: 0,
+            distance: 1,
+            longitudeSpeed: 1.2,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 8,
+          dignity: PlanetaryDignity.ownSign,
+        )
+        ..[Planet.mars] = VedicPlanetInfo(
+          position: PlanetPosition(
+            planet: Planet.mars,
+            dateTime: now,
+            longitude: 345.0, // Pisces, House 12
+            latitude: 0,
+            distance: 1.5,
+            longitudeSpeed: 0.5,
+            latitudeSpeed: 0,
+            distanceSpeed: 0,
+          ),
+          house: 12,
           dignity: PlanetaryDignity.ownSign,
         );
 
-        final chartA = VedicChart(
-          dateTime: now,
-          location: 'Delhi',
-          latitude: 28.6139,
-          longitudeCoord: 77.2090,
-          houses: houses,
-          planets: planetsCaseA,
-          rahu: rahu,
-          ketu: KetuPosition(rahuPosition: rahu.position),
-        );
+      final chartB = VedicChart(
+        dateTime: now,
+        location: 'Delhi',
+        latitude: 28.6139,
+        longitudeCoord: 77.2090,
+        houses: houses,
+        planets: planetsCaseB,
+        rahu: rahu,
+        ketu: KetuPosition(rahuPosition: rahu.position),
+      );
 
-        final yogasA = yogaService.detectNatalYogas(chartA);
-        final vryA = yogasA.firstWhere((y) => y.key == 'vipareetha_raja_yoga');
-        expect(
-          vryA.isPresent,
-          isFalse,
-          reason: 'A lone 6th lord in 6th does not form Vipareeta Raja Yoga',
-        );
-
-        // Case B: Mercury (6th lord) in 8th house (Scorpio, 225°), Mars (8th lord) in 12th house (Pisces, 345°).
-        // Two trik lords in adverse dusthanas! Must form Vipareeta Raja Yoga!
-        final planetsCaseB = Map<Planet, VedicPlanetInfo>.from(planetsCaseA)
-          ..[Planet.mercury] = VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.mercury,
-              dateTime: now,
-              longitude: 225.0, // Scorpio, House 8
-              latitude: 0,
-              distance: 1,
-              longitudeSpeed: 1.2,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 8,
-            dignity: PlanetaryDignity.ownSign,
-          )
-          ..[Planet.mars] = VedicPlanetInfo(
-            position: PlanetPosition(
-              planet: Planet.mars,
-              dateTime: now,
-              longitude: 345.0, // Pisces, House 12
-              latitude: 0,
-              distance: 1.5,
-              longitudeSpeed: 0.5,
-              latitudeSpeed: 0,
-              distanceSpeed: 0,
-            ),
-            house: 12,
-            dignity: PlanetaryDignity.ownSign,
-          );
-
-        final chartB = VedicChart(
-          dateTime: now,
-          location: 'Delhi',
-          latitude: 28.6139,
-          longitudeCoord: 77.2090,
-          houses: houses,
-          planets: planetsCaseB,
-          rahu: rahu,
-          ketu: KetuPosition(rahuPosition: rahu.position),
-        );
-
-        final yogasB = yogaService.detectNatalYogas(chartB);
-        final vryB = yogasB.firstWhere((y) => y.key == 'vipareetha_raja_yoga');
-        expect(
-          vryB.isPresent,
-          isTrue,
-          reason:
-              '6th lord in 8th and 8th lord in 12th form Vipareeta Raja Yoga',
-        );
-      },
-    );
+      final yogasB = yogaService.detectNatalYogas(chartB);
+      final vryB = yogasB.firstWhere((y) => y.key == 'vipareetha_raja_yoga');
+      expect(
+        vryB.isPresent,
+        isTrue,
+        reason: '6th lord in 8th and 8th lord in 12th form Vipareeta Raja Yoga',
+      );
+    });
   });
 }

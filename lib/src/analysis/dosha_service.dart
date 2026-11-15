@@ -368,7 +368,8 @@ class DoshaService {
             'Jupiter conjoins $nodeName in house $jupiterHouse forming active Guru Chandala Dosha. Wisdom or spiritual beliefs may face trials.';
       }
     } else {
-      description = 'Jupiter does not conjoin Rahu or Ketu; Guru Chandala Dosha is absent.';
+      description =
+          'Jupiter does not conjoin Rahu or Ketu; Guru Chandala Dosha is absent.';
     }
 
     return GuruChandalaDoshaResult(
@@ -445,7 +446,8 @@ class DoshaService {
       description =
           'Malefic planets ($causing) occupy Kalathra houses (1, 2, 4, 7, 8, 12) from Lagna/Moon. Partial Kalathra afflictions exist.';
     } else {
-      description = 'No malefic planets reside in the spouse/partner houses (1, 2, 4, 7, 8, or 12).';
+      description =
+          'No malefic planets reside in the spouse/partner houses (1, 2, 4, 7, 8, or 12).';
     }
 
     return KalathraDoshaResult(

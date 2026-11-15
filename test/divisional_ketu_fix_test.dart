@@ -139,80 +139,83 @@ void main() {
   });
 
   group('Shadbala Saptavargaja Bala ceiling', () {
-    test('Sthana Bala stays inside the BPHS ceiling with no bogus exalted tier', () async {
-      // Sthana Bala = Uchcha (max 60) + Saptavargaja + Ojhayugma (max 30)
-      //   + Kendra (max 60) + Drekkana (max 15).
-      //
-      // The old `_getSaptavargajaScore` mapped an *exalted* dignity to 60
-      // Virupas, a tier that does not exist in BPHS Ch. 27 (which scores the
-      // planet against the sign lord only). Brute-forcing every longitude
-      // against all seven vargas shows the achievable Saptavargaja maximum is
-      // 285 Virupas (Mars), whereas the old table could reach 405 (Sun),
-      // because each exalted varga alone contributed 60 instead of 4-20.
-      //
-      // So Sthana Bala can reach at most 165 + 285 = 450. A reinstated
-      // "exalted = 60" tier pushes it to 165 + 405 = 570 and is caught here.
-      const otherComponentsMaximum = 165.0; // 60 + 30 + 60 + 15
-      const achievableSaptavargajaMaximum = 285.0;
-      const sthanaBalaCeiling =
-          otherComponentsMaximum + achievableSaptavargajaMaximum;
-      expect(sthanaBalaCeiling, 450.0);
-      expect(450.0, lessThan(480.0)); // still under the theoretical BPHS max
+    test(
+      'Sthana Bala stays inside the BPHS ceiling with no bogus exalted tier',
+      () async {
+        // Sthana Bala = Uchcha (max 60) + Saptavargaja + Ojhayugma (max 30)
+        //   + Kendra (max 60) + Drekkana (max 15).
+        //
+        // The old `_getSaptavargajaScore` mapped an *exalted* dignity to 60
+        // Virupas, a tier that does not exist in BPHS Ch. 27 (which scores the
+        // planet against the sign lord only). Brute-forcing every longitude
+        // against all seven vargas shows the achievable Saptavargaja maximum is
+        // 285 Virupas (Mars), whereas the old table could reach 405 (Sun),
+        // because each exalted varga alone contributed 60 instead of 4-20.
+        //
+        // So Sthana Bala can reach at most 165 + 285 = 450. A reinstated
+        // "exalted = 60" tier pushes it to 165 + 405 = 570 and is caught here.
+        const otherComponentsMaximum = 165.0; // 60 + 30 + 60 + 15
+        const achievableSaptavargajaMaximum = 285.0;
+        const sthanaBalaCeiling =
+            otherComponentsMaximum + achievableSaptavargajaMaximum;
+        expect(sthanaBalaCeiling, 450.0);
+        expect(450.0, lessThan(480.0)); // still under the theoretical BPHS max
 
-      final jyotish = Jyotish();
-      await jyotish.initialize();
+        final jyotish = Jyotish();
+        await jyotish.initialize();
 
-      final births = <(DateTime, GeographicLocation)>[
-        (
-          DateTime(1990, 5, 15, 14, 30),
+        final births = <(DateTime, GeographicLocation)>[
+          (
+            DateTime(1990, 5, 15, 14, 30),
+            const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
+          ),
+          (
+            DateTime(1975, 11, 2, 6, 45),
+            const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
+          ),
+          (
+            DateTime(2001, 2, 9, 22, 15),
+            const GeographicLocation(latitude: -33.8688, longitude: 151.2093),
+          ),
+          (
+            DateTime(1968, 7, 30, 3, 20),
+            const GeographicLocation(latitude: 19.0760, longitude: 72.8777),
+          ),
+        ];
+
+        // A synthetic chart with the Sun at 0 Aries: this longitude is exalted in
+        // six of the seven Saptavargaja vargas, so it is the case that most
+        // exposes an inflated exalted tier. Real birth charts rarely reach it.
+        births.add((
+          DateTime(2020, 1, 1, 12, 0),
           const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
-        ),
-        (
-          DateTime(1975, 11, 2, 6, 45),
-          const GeographicLocation(latitude: 51.5074, longitude: -0.1278),
-        ),
-        (
-          DateTime(2001, 2, 9, 22, 15),
-          const GeographicLocation(latitude: -33.8688, longitude: 151.2093),
-        ),
-        (
-          DateTime(1968, 7, 30, 3, 20),
-          const GeographicLocation(latitude: 19.0760, longitude: 72.8777),
-        ),
-      ];
+        ));
 
-      // A synthetic chart with the Sun at 0 Aries: this longitude is exalted in
-      // six of the seven Saptavargaja vargas, so it is the case that most
-      // exposes an inflated exalted tier. Real birth charts rarely reach it.
-      births.add((
-        DateTime(2020, 1, 1, 12, 0),
-        const GeographicLocation(latitude: 28.6139, longitude: 77.2090),
-      ));
+        for (final (dateTime, location) in births) {
+          VedicChart chart;
+          if (dateTime == DateTime(2020, 1, 1, 12, 0)) {
+            chart = _chartWithSunAtStartOfAries(dateTime);
+          } else {
+            chart = await jyotish.calculateVedicChart(
+              dateTime: dateTime,
+              location: location,
+            );
+          }
+          final shadbala = await jyotish.getShadbala(chart);
 
-      for (final (dateTime, location) in births) {
-        VedicChart chart;
-        if (dateTime == DateTime(2020, 1, 1, 12, 0)) {
-          chart = _chartWithSunAtStartOfAries(dateTime);
-        } else {
-          chart = await jyotish.calculateVedicChart(
-            dateTime: dateTime,
-            location: location,
-          );
+          expect(shadbala, isNotEmpty);
+          for (final entry in shadbala.entries) {
+            expect(
+              entry.value.sthanaBala,
+              lessThanOrEqualTo(sthanaBalaCeiling),
+              reason:
+                  '${entry.key.displayName} sthanaBala '
+                  '${entry.value.sthanaBala} exceeds the achievable ceiling',
+            );
+          }
         }
-        final shadbala = await jyotish.getShadbala(chart);
-
-        expect(shadbala, isNotEmpty);
-        for (final entry in shadbala.entries) {
-          expect(
-            entry.value.sthanaBala,
-            lessThanOrEqualTo(sthanaBalaCeiling),
-            reason:
-                '${entry.key.displayName} sthanaBala '
-                '${entry.value.sthanaBala} exceeds the achievable ceiling',
-          );
-        }
-      }
-    });
+      },
+    );
   });
 }
 

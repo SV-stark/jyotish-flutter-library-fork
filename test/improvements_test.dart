@@ -93,11 +93,11 @@ void main() {
     });
 
     test('3. Dynamic Timezone Updates - Check method exposure', () {
-      // Passing invalid/mock bytes should throw a timezone format exception or verify parsing,
+      // Passing invalid/mock bytes should throw a FormatException during tzdb parsing,
       // confirming the method binds correctly to the underlying tz database loader.
       expect(
         () => Jyotish.loadTimezoneDatabase([1, 2, 3, 4, 5]),
-        throwsAssertionError,
+        throwsFormatException,
       );
     });
 

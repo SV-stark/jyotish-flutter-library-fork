@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jyotish/jyotish.dart';
 import 'package:path/path.dart' as p;
@@ -30,14 +30,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: VedicChartView(
-                chart: chart,
-                style: ChartStyle.northIndian,
-                size: const Size(400, 400),
-              ),
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          builder: (context, _) => Center(
+            child: VedicChartView(
+              chart: chart,
+              style: ChartStyle.northIndian,
+              size: const Size(400, 400),
             ),
           ),
         ),
@@ -52,15 +51,14 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: VedicChartView(
-                chart: chart,
-                style: ChartStyle.southIndian,
-                size: const Size(400, 400),
-                darkTheme: true,
-              ),
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          builder: (context, _) => Center(
+            child: VedicChartView(
+              chart: chart,
+              style: ChartStyle.southIndian,
+              size: const Size(400, 400),
+              darkTheme: true,
             ),
           ),
         ),
@@ -76,7 +74,7 @@ void main() {
       final painter2 = NorthIndianChartPainter(chart: chart);
       final painterDifferentColor = NorthIndianChartPainter(
         chart: chart,
-        strokeColor: Colors.red,
+        strokeColor: const Color(0xFFF44336),
       );
 
       // Same properties -> should NOT repaint
@@ -91,7 +89,7 @@ void main() {
       final painter2 = SouthIndianChartPainter(chart: chart);
       final painterDifferentColor = SouthIndianChartPainter(
         chart: chart,
-        textColor: Colors.blue,
+        textColor: const Color(0xFF2196F3),
       );
 
       // Same properties -> should NOT repaint
@@ -115,12 +113,11 @@ void main() {
       }
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: VedicDigitalClock(
-              location: location,
-              getSunriseSunset: mockSunriseSunset,
-            ),
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          builder: (context, _) => VedicDigitalClock(
+            location: location,
+            getSunriseSunset: mockSunriseSunset,
           ),
         ),
       );
@@ -144,13 +141,12 @@ void main() {
       }
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: VedicAnalogClock(
-              location: location,
-              getSunriseSunset: mockSunriseSunset,
-              size: 300,
-            ),
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          builder: (context, _) => VedicAnalogClock(
+            location: location,
+            getSunriseSunset: mockSunriseSunset,
+            size: 300,
           ),
         ),
       );

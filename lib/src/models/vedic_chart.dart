@@ -7,6 +7,44 @@ import 'package:jyotish/src/analysis/divisional_chart_service.dart';
 import 'package:jyotish/src/strength/planetary_relationship_service.dart';
 import 'package:jyotish/src/strength/relationship.dart';
 
+/// Supported Swiss Ephemeris house system codes.
+enum HouseSystemType {
+  /// Whole Sign ('W') — standard for Parashari/Jaimini Vedic astrology.
+  wholeSign('W', 'Whole Sign'),
+
+  /// Placidus ('P') — mandatory for Krishnamurti Paddhati (KP).
+  placidus('P', 'Placidus'),
+
+  /// Equal ('E') — 30-degree houses from the Ascendant.
+  equal('E', 'Equal'),
+
+  /// Porphyrius / Sripathi ('O') — classical Sripathi Bhava divisions.
+  porphyrius('O', 'Porphyrius (Sripathi)'),
+
+  /// Koch ('K').
+  koch('K', 'Koch'),
+
+  /// Regiomontanus ('R').
+  regiomontanus('R', 'Regiomontanus'),
+
+  /// Campanus ('C').
+  campanus('C', 'Campanus'),
+
+  /// Vehlow Equal ('V').
+  vehlow('V', 'Vehlow Equal');
+
+  const HouseSystemType(this.code, this.displayName);
+
+  /// Single-character Swiss Ephemeris house system code.
+  final String code;
+
+  /// Human-readable house system name.
+  final String displayName;
+
+  @override
+  String toString() => displayName;
+}
+
 /// Represents Vedic astrology house system information.
 ///
 /// ## House System Precision Notes

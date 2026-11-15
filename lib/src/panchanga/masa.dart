@@ -28,6 +28,24 @@ enum LunarMonth {
   final String transliteration;
 }
 
+/// Regional solar calendar naming traditions (12 Rashi-based solar months).
+enum RegionalSolarCalendar {
+  /// Classical Sanskrit Rashi-based solar months (Mesha..Meena).
+  sanskrit('Sanskrit'),
+
+  /// Tamil solar months (Chithirai..Panguni).
+  tamil('Tamil'),
+
+  /// Bengali solar months (Boishakh..Choitro).
+  bengali('Bengali'),
+
+  /// Malayalam solar months (Medam..Meenam).
+  malayalam('Malayalam');
+
+  const RegionalSolarCalendar(this.displayName);
+  final String displayName;
+}
+
 enum AdhikaMasaType {
   none('No Adhika Masa'),
   adhika('Adhika (Extra) Masa'),
@@ -96,6 +114,73 @@ class MasaInfo {
     final signIndex = (sunLongitude / 30).floor() % 12;
     final monthIndex = (signIndex + 1) % 12;
     return amantaMonthOrder[monthIndex];
+  }
+
+  /// Returns the solar month name for a zodiac sign index (`0` = Aries .. `11` = Pisces)
+  /// in the specified [RegionalSolarCalendar].
+  static String getSolarMonthName(
+    int rashiIndex, {
+    RegionalSolarCalendar calendar = RegionalSolarCalendar.sanskrit,
+  }) {
+    final idx = ((rashiIndex % 12) + 12) % 12;
+    return switch (calendar) {
+      RegionalSolarCalendar.sanskrit => const [
+        'Mesha',
+        'Vrishabha',
+        'Mithuna',
+        'Karka',
+        'Simha',
+        'Kanya',
+        'Tula',
+        'Vrishchika',
+        'Dhanu',
+        'Makara',
+        'Kumbha',
+        'Meena',
+      ][idx],
+      RegionalSolarCalendar.tamil => const [
+        'Chithirai',
+        'Vaikasi',
+        'Aani',
+        'Aadi',
+        'Avani',
+        'Purattasi',
+        'Aippasi',
+        'Karthigai',
+        'Margazhi',
+        'Thai',
+        'Maasi',
+        'Panguni',
+      ][idx],
+      RegionalSolarCalendar.bengali => const [
+        'Boishakh',
+        'Joishtho',
+        'Asharh',
+        'Srabon',
+        'Bhadro',
+        'Ashwin',
+        'Kartik',
+        'Ogrohayon',
+        'Poush',
+        'Magh',
+        'Falgun',
+        'Choitro',
+      ][idx],
+      RegionalSolarCalendar.malayalam => const [
+        'Medam',
+        'Edavam',
+        'Mithunam',
+        'Karkidakam',
+        'Chingam',
+        'Kanni',
+        'Thulam',
+        'Vrishchikam',
+        'Dhanu',
+        'Makaram',
+        'Kumbham',
+        'Meenam',
+      ][idx],
+    };
   }
 
   String get displayName {
