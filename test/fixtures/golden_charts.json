@@ -32,11 +32,11 @@
         "savTotal": 337,
         "atmakaraka": "saturn",
         "shadbalaTotal": {
-          "sun": 695.33,
-          "moon": 299.89,
+          "sun": 695.88,
+          "moon": 300.44,
           "mercury": 376.24,
-          "venus": 269.88,
-          "mars": 228.74,
+          "venus": 269.34,
+          "mars": 229.28,
           "jupiter": 474.71,
           "saturn": 480.67
         }
@@ -74,11 +74,11 @@
         "savTotal": 337,
         "atmakaraka": "moon",
         "shadbalaTotal": {
-          "sun": 424.1,
-          "moon": 314.89,
+          "sun": 428.47,
+          "moon": 310.01,
           "mercury": 473.27,
-          "venus": 312.93,
-          "mars": 400.34,
+          "venus": 308.04,
+          "mars": 395.46,
           "jupiter": 549.46,
           "saturn": 252.44
         }
@@ -116,11 +116,11 @@
         "savTotal": 337,
         "atmakaraka": "saturn",
         "shadbalaTotal": {
-          "sun": 622.92,
-          "moon": 234.89,
+          "sun": 620.34,
+          "moon": 237.47,
           "mercury": 310.51,
-          "venus": 414.56,
-          "mars": 386.41,
+          "venus": 417.14,
+          "mars": 383.83,
           "jupiter": 515.65,
           "saturn": 475.92
         }
@@ -158,11 +158,11 @@
         "savTotal": 337,
         "atmakaraka": "mars",
         "shadbalaTotal": {
-          "sun": 553.43,
-          "moon": 340.03,
+          "sun": 547.54,
+          "moon": 345.92,
           "mercury": 320.65,
-          "venus": 346.81,
-          "mars": 469.66,
+          "venus": 340.92,
+          "mars": 463.77,
           "jupiter": 480.56,
           "saturn": 464.47
         }
@@ -200,11 +200,11 @@
         "savTotal": 337,
         "atmakaraka": "sun",
         "shadbalaTotal": {
-          "sun": 380.25,
-          "moon": 390.71,
+          "sun": 379.18,
+          "moon": 396.14,
           "mercury": 370.22,
-          "venus": 450.83,
-          "mars": 388.32,
+          "venus": 455.51,
+          "mars": 382.89,
           "jupiter": 271.96,
           "saturn": 346.88
         }
@@ -242,11 +242,11 @@
         "savTotal": 337,
         "atmakaraka": "sun",
         "shadbalaTotal": {
-          "sun": 379.71,
-          "moon": 335.48,
+          "sun": 381.74,
+          "moon": 333.46,
           "mercury": 549.22,
-          "venus": 298.0,
-          "mars": 328.84,
+          "venus": 295.98,
+          "mars": 330.86,
           "jupiter": 333.0,
           "saturn": 329.44
         }
@@ -284,11 +284,11 @@
         "savTotal": 337,
         "atmakaraka": "sun",
         "shadbalaTotal": {
-          "sun": 480.4,
-          "moon": 504.54,
+          "sun": 477.25,
+          "moon": 507.68,
           "mercury": 569.28,
-          "venus": 428.9,
-          "mars": 381.91,
+          "venus": 432.04,
+          "mars": 378.77,
           "jupiter": 401.75,
           "saturn": 316.91
         }
@@ -326,11 +326,11 @@
         "savTotal": 337,
         "atmakaraka": "moon",
         "shadbalaTotal": {
-          "sun": 505.96,
-          "moon": 296.93,
+          "sun": 488.3,
+          "moon": 314.59,
           "mercury": 403.12,
-          "venus": 337.74,
-          "mars": 394.98,
+          "venus": 334.81,
+          "mars": 377.32,
           "jupiter": 451.96,
           "saturn": 375.35
         }
@@ -368,11 +368,11 @@
         "savTotal": 337,
         "atmakaraka": "venus",
         "shadbalaTotal": {
-          "sun": 620.23,
-          "moon": 361.7,
+          "sun": 616.58,
+          "moon": 365.35,
           "mercury": 381.12,
-          "venus": 401.77,
-          "mars": 430.88,
+          "venus": 405.41,
+          "mars": 427.24,
           "jupiter": 425.97,
           "saturn": 225.98
         }
@@ -410,11 +410,11 @@
         "savTotal": 337,
         "atmakaraka": "meanNode",
         "shadbalaTotal": {
-          "sun": 367.61,
-          "moon": 337.04,
+          "sun": 371.49,
+          "moon": 334.69,
           "mercury": 403.61,
-          "venus": 370.74,
-          "mars": 467.94,
+          "venus": 366.85,
+          "mars": 471.83,
           "jupiter": 488.64,
           "saturn": 255.71
         }

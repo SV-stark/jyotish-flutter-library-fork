@@ -53,9 +53,9 @@ void main() {
 
     final timeFormat = DateFormat('hh:mm a');
 
-    // --- Solar/Lunar Assertions ---
-    expect(timeFormat.format(panchanga.sunrise), equals('05:39 AM'));
-    expect(timeFormat.format(panchanga.sunset), equals('06:57 PM'));
+    // --- Solar/Lunar Assertions (Hindu rising: disc center, no refraction) ---
+    expect(timeFormat.format(panchanga.sunrise), equals('05:43 AM'));
+    expect(timeFormat.format(panchanga.sunset), equals('06:52 PM'));
     expect(panchanga.moonrise, isNotNull);
     expect(timeFormat.format(panchanga.moonrise!), equals('07:44 PM'));
     expect(panchanga.moonset, isNotNull);
@@ -77,44 +77,44 @@ void main() {
       date: dateTime,
       location: location,
     );
-    expect(timeFormat.format(abhijitPrecise.startTime), equals('11:51 AM'));
+    expect(timeFormat.format(abhijitPrecise.startTime), equals('11:52 AM'));
     expect(timeFormat.format(abhijitPrecise.endTime), equals('12:44 PM'));
 
     expect(muhurta.inauspiciousPeriods.rahukalam, isNotNull);
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.rahukalam!.start),
-      equals('08:58 AM'),
+      equals('09:01 AM'),
     );
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.rahukalam!.end),
-      equals('10:38 AM'),
+      equals('10:39 AM'),
     );
 
     expect(muhurta.inauspiciousPeriods.gulikalam, isNotNull);
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.gulikalam!.start),
-      equals('05:39 AM'),
+      equals('05:43 AM'),
     );
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.gulikalam!.end),
-      equals('07:19 AM'),
+      equals('07:22 AM'),
     );
 
     expect(muhurta.inauspiciousPeriods.yamagandam, isNotNull);
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.yamagandam!.start),
-      equals('01:58 PM'),
+      equals('01:56 PM'),
     );
     expect(
       timeFormat.format(muhurta.inauspiciousPeriods.yamagandam!.end),
-      equals('03:37 PM'),
+      equals('03:35 PM'),
     );
 
     final durMuhurtas = muhurta.inauspiciousPeriods.durMuhurtam;
     expect(durMuhurtas, isNotNull);
-    expect(durMuhurtas!.isNotEmpty, isTrue);
-    expect(timeFormat.format(durMuhurtas.first.start), equals('07:19 AM'));
-    expect(timeFormat.format(durMuhurtas.first.end), equals('08:58 AM'));
+    expect(durMuhurtas!.length, equals(2));
+    expect(timeFormat.format(durMuhurtas.first.start), equals('05:43 AM'));
+    expect(timeFormat.format(durMuhurtas.first.end), equals('06:36 AM'));
 
     final varjyam = muhurtaService.calculateVarjyam(
       nakshatra: panchanga.nakshatra,

@@ -62,6 +62,7 @@ This fork significantly extends the original library with high-level astrologica
 - **🌊 Lazy Dasha Streams**: Refactored Dasha calculations to support `streamVimshottariDasha` for memory-efficient streaming of micro-periods.
 - **📊 Ashtakavarga Reductions & Shodhya Pinda Corrections**: Fixed sign/planet multipliers (Rashi/Graha Gunakara) and occupant-only Graha Pinda calculations to conform with classical Parashari principles.
 - **⚖️ Vimshopaka Bala Corrections**: Updated dignity points in Vimshopaka strength calculation to align with the classical Parashari 20-point scale.
+- **🌅 Hindu Rising & Classical Parity Updates**: Added `hinduRising` (`bitDiscCenter | bitNoRefraction`) option to `getSunriseSunset` (defaulted to `true` across Panchanga, Hora, Choghadiya, Gowri, and Shadbala), aligned `getInauspiciousPeriods` Durmuhurtam to 1/15th-daytime *Muhurta Chintamani* / JHora windows, fixed Ashtottari group-span balance and Narayana 4-tier Jaimini strength, and updated Shadbala Dig Bala to use true Midheaven (`MC`/`IC`).
 
 ### Muhurta
 - **⏰ Hora**: Planetary hours calculations.
