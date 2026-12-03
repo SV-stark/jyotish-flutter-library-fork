@@ -4070,6 +4070,12 @@ All methods below are exposed directly on `Jyotish` as well as their underlying 
 | `getDishashool` / `getRahuVasa` / `getChandraVasa` | `DishashoolInfo` / `RahuVasaInfo` / `ChandraVasaInfo` | Travel & directional Vasa/Shool checks exposed directly on `Jyotish` |
 | `calculatePanchakaRahita` / `calculateVarjyam` / `calculateAmritKalam` / `calculateDurmuhurtam` | `PanchakaResult` / `TimePeriod?` / `List<TimePeriod>` | Muhurta helpers exposed directly on `Jyotish` (`calculateMuhurta` & `getInauspiciousPeriods` also populate `varjyam` when `nakshatraPeriods` is supplied) |
 | `getTithiOccurrenceType({required date, required location})` | `Future<TithiOccurrenceType>` | Classifies Normal, Adhika, or Kshaya Tithi directly on `Jyotish` |
+| `getSamvatsaraTransition({required gregorianYear})` | `SamvatsaraTransition` | Barhaspatya 60-year Samvatsara transition timestamp |
+| `getHomahutiDeity({required weekday, required nakshatraNumber})` | `Planet` | Presiding Homahuti deity (Agni Chakra) |
+| `calculateSuryaBaana({required sunLongitude})` | `BaanaInfo` | Sun-degree-in-sign Baana (`roga`, `agni`, `mrityu`, `chora`, `nripa`, `shubha`) |
+| `getGoodTarabalamNakshatras({required currentMoonNakshatra})` | `List<int>` | All 1-based birth Nakshatras (1–27) with auspicious Tarabalam |
+| `getDailySuryaPadaTransitions({required date, required location})` | `Future<List<PanchangaTransition<NakshatraInfo>>>` | Surya Nakshatra Pada transitions (`3°20'` steps) |
+| `getDailyPanchakaRahitaSchedule({required date, required location})` | `Future<List<PanchakaRahitaPeriod>>` | Full sunrise-to-sunrise Panchaka Rahita Muhurta timeline |
 
 ### ChartRenderer & VedicChartView
 

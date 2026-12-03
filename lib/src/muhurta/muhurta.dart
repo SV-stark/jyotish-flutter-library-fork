@@ -767,6 +767,26 @@ class MonthlyPanchakaInfo {
   final PanchakaType? type;
 }
 
+/// A Panchaka Rahita Muhurta period in the daily sunrise-to-sunrise schedule.
+class PanchakaRahitaPeriod {
+  const PanchakaRahitaPeriod({
+    required this.type,
+    required this.startTime,
+    required this.endTime,
+    required this.lagnaRashiIndex,
+    required this.tithiNumber,
+    required this.nakshatraNumber,
+  });
+
+  final PanchakaType type;
+  final DateTime startTime;
+  final DateTime endTime;
+  final int lagnaRashiIndex;
+  final int tithiNumber;
+  final int nakshatraNumber;
+  bool get isAuspicious => type.isAuspicious;
+}
+
 /// Classical 5-fold Panchaka Rahita classification for a Muhurta.
 enum PanchakaType {
   /// Shubha (Panchaka-free, auspicious) — remainders 0, 3, 5, 7.

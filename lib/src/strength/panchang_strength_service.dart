@@ -91,4 +91,22 @@ class PanchangStrengthService {
       affectedPadas: ranges,
     );
   }
+
+  /// Returns all 1-based birth Nakshatra numbers (1-27) that have auspicious
+  /// Tarabalam when the Moon is in [currentMoonNakshatra].
+  List<int> getGoodTarabalamNakshatras({
+    required NakshatraInfo currentMoonNakshatra,
+  }) {
+    final good = <int>[];
+    for (int i = 0; i < 27; i++) {
+      final info = calculateTarabalam(
+        birthNakshatraIndex: i,
+        currentNakshatra: currentMoonNakshatra,
+      );
+      if (info.isAuspicious) {
+        good.add(i + 1);
+      }
+    }
+    return good;
+  }
 }

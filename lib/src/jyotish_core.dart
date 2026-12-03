@@ -4436,6 +4436,142 @@ class Jyotish {
       location: location,
     );
   }
+
+  /// Gets the Barhaspatya Samvatsara transition timestamp for [gregorianYear].
+  SamvatsaraTransition getSamvatsaraTransition({required int gregorianYear}) {
+    _ensureInitialized();
+    return _masaService!.getSamvatsaraTransition(gregorianYear: gregorianYear);
+  }
+
+  /// Gets the presiding Homahuti planetary deity (Agni Chakra).
+  Planet getHomahutiDeity({
+    required int weekday,
+    required int nakshatraNumber,
+  }) {
+    _ensureInitialized();
+    return _ritualService!.getHomahutiDeity(
+      weekday: weekday,
+      nakshatraNumber: nakshatraNumber,
+    );
+  }
+
+  /// Calculates Surya Baana from the Sun's sidereal longitude (0-360°).
+  BaanaInfo calculateSuryaBaana({required double sunLongitude}) {
+    _ensureInitialized();
+    return _muhurtaService!.calculateSuryaBaana(sunLongitude: sunLongitude);
+  }
+
+  /// Lists all 1-based birth Nakshatra numbers (1-27) with auspicious Tarabalam.
+  List<int> getGoodTarabalamNakshatras({
+    required NakshatraInfo currentMoonNakshatra,
+  }) {
+    _ensureInitialized();
+    return _panchangStrengthService!.getGoodTarabalamNakshatras(
+      currentMoonNakshatra: currentMoonNakshatra,
+    );
+  }
+
+  /// Lists all Surya Nakshatra Pada transitions during the Panchang day.
+  Future<List<PanchangaTransition<NakshatraInfo>>>
+  getDailySuryaPadaTransitions({
+    required DateTime date,
+    required GeographicLocation location,
+  }) {
+    _ensureInitialized();
+    return _panchangaService!.getDailySuryaPadaTransitions(
+      date: date,
+      location: location,
+    );
+  }
+
+  /// Builds the full sunrise-to-next-sunrise Panchaka Rahita Muhurta schedule
+  /// by intersecting daily Tithi, Nakshatra, and Udaya Lagna transitions.
+  Future<List<PanchakaRahitaPeriod>> getDailyPanchakaRahitaSchedule({
+    required DateTime date,
+    required GeographicLocation location,
+    SiderealMode siderealMode = SiderealMode.lahiri,
+  }) async {
+    _ensureInitialized();
+    final metrics = await calculateDayNightMetrics(
+      date: date,
+      location: location,
+    );
+    final tithis = await getDailyTithiTransitions(
+      date: date,
+      location: location,
+    );
+    final naks = await getDailyNakshatraTransitions(
+      date: date,
+      location: location,
+    );
+    final lagnas = await calculateUdayaLagnas(
+      date: date,
+      location: location,
+      sunrise: metrics.sunrise,
+      siderealMode: siderealMode,
+    );
+
+    final boundaries =
+        <DateTime>{
+              metrics.sunrise,
+              metrics.nextSunrise,
+              for (final t in tithis) ...[t.start, t.end],
+              for (final n in naks) ...[n.start, n.end],
+              for (final l in lagnas) ...[l.startTime, l.endTime],
+            }
+            .where(
+              (dt) =>
+                  !dt.isBefore(metrics.sunrise) &&
+                  !dt.isAfter(metrics.nextSunrise),
+            )
+            .toList()
+          ..sort();
+
+    final vara = await getVara(dateTime: metrics.sunrise, location: location);
+    final weekday1Based = vara.weekday + 1;
+
+    final schedule = <PanchakaRahitaPeriod>[];
+    for (int i = 0; i < boundaries.length - 1; i++) {
+      final start = boundaries[i];
+      final end = boundaries[i + 1];
+      if (!start.isBefore(end)) continue;
+      final mid = start.add(
+        Duration(milliseconds: end.difference(start).inMilliseconds ~/ 2),
+      );
+
+      final tithi = tithis.firstWhere(
+        (t) => !mid.isBefore(t.start) && mid.isBefore(t.end),
+        orElse: () => tithis.last,
+      );
+      final nak = naks.firstWhere(
+        (n) => !mid.isBefore(n.start) && mid.isBefore(n.end),
+        orElse: () => naks.last,
+      );
+      final lagna = lagnas.firstWhere(
+        (l) => !mid.isBefore(l.startTime) && mid.isBefore(l.endTime),
+        orElse: () => lagnas.last,
+      );
+
+      final res = calculatePanchakaRahita(
+        tithiNumber: tithi.value.number,
+        weekday: weekday1Based,
+        nakshatraNumber: nak.value.number,
+        lagnaRashiIndex: lagna.rashiIndex,
+      );
+
+      schedule.add(
+        PanchakaRahitaPeriod(
+          type: res.type,
+          startTime: start,
+          endTime: end,
+          lagnaRashiIndex: lagna.rashiIndex,
+          tithiNumber: tithi.value.number,
+          nakshatraNumber: nak.value.number,
+        ),
+      );
+    }
+    return schedule;
+  }
 }
 
 /// A facade for specialized jyotish systems.

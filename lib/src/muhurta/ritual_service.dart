@@ -1,3 +1,4 @@
+import 'package:jyotish/src/models/planet.dart';
 import 'package:jyotish/src/panchanga/panchanga.dart';
 import 'package:jyotish/src/muhurta/ritual_elements.dart';
 
@@ -434,5 +435,25 @@ class RitualService {
       nakshatraNumber: nakshatraNumber,
       direction: direction,
     );
+  }
+
+  /// Calculates the presiding **Homahuti** planetary deity (Agni Chakra)
+  /// from weekday (0=Sun..6=Sat) and 1-based Nakshatra number (1-27).
+  Planet getHomahutiDeity({
+    required int weekday,
+    required int nakshatraNumber,
+  }) {
+    final rem = ((weekday % 7) + 1 + nakshatraNumber) % 9;
+    return switch (rem) {
+      1 => Planet.sun,
+      2 => Planet.moon,
+      3 => Planet.mars,
+      4 => Planet.mercury,
+      5 => Planet.jupiter,
+      6 => Planet.venus,
+      7 => Planet.saturn,
+      8 => Planet.meanNode, // Rahu
+      _ => Planet.ketu,
+    };
   }
 }

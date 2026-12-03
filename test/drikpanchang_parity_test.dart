@@ -354,6 +354,41 @@ void main() {
                 .any((y) => y.type == SpecialYogaType.jwalamukhi),
             isTrue,
           );
+
+          // Samvatsara transition, Homahuti deity, Surya Baana, Good Tarabalam, Surya Pada, Panchaka Rahita schedule
+          final samvatTrans = jyotish.getSamvatsaraTransition(
+            gregorianYear: 2026,
+          );
+          expect(samvatTrans.currentSamvatsara, 'Siddharthi');
+          expect(samvatTrans.nextSamvatsara, 'Raudra');
+          expect(samvatTrans.transitionTime, DateTime.utc(2026, 4, 21, 10, 23));
+
+          expect(
+            jyotish.getHomahutiDeity(weekday: 4, nakshatraNumber: 12),
+            Planet.meanNode,
+          );
+
+          expect(
+            jyotish.calculateSuryaBaana(sunLongitude: 227.5).type,
+            BaanaType.roga,
+          );
+
+          final goodTara = jyotish.getGoodTarabalamNakshatras(
+            currentMoonNakshatra: nak,
+          );
+          expect(goodTara.length, 15);
+
+          final suryaPadas = await jyotish.getDailySuryaPadaTransitions(
+            date: dec3NoonUtc,
+            location: delhi,
+          );
+          expect(suryaPadas, isNotEmpty);
+
+          final panchakaSchedule = await jyotish.getDailyPanchakaRahitaSchedule(
+            date: dec3NoonUtc,
+            location: delhi,
+          );
+          expect(panchakaSchedule.length, greaterThanOrEqualTo(12));
         },
       );
     },

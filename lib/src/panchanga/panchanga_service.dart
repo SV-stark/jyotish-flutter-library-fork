@@ -1794,6 +1794,51 @@ class PanchangaService {
     return results;
   }
 
+  /// Lists all Surya Nakshatra Pada transitions during the Panchang day (3°20' steps).
+  Future<List<PanchangaTransition<NakshatraInfo>>>
+  getDailySuryaPadaTransitions({
+    required DateTime date,
+    required GeographicLocation location,
+  }) async {
+    final metrics = await calculateDayNightMetrics(
+      date: date,
+      location: location,
+    );
+    final flags = CalculationFlags.defaultFlags();
+    final results = <PanchangaTransition<NakshatraInfo>>[];
+    const padaSpan = 360.0 / 108.0;
+    var cursor = metrics.sunrise;
+
+    while (cursor.isBefore(metrics.nextSunrise)) {
+      final sunPos = await _ephemerisService.calculatePlanetPosition(
+        planet: Planet.sun,
+        dateTime: cursor,
+        location: location,
+        flags: flags,
+      );
+      final nak = _calculateNakshatra(sunPos);
+      final currentPadaIdx = (sunPos.longitude / padaSpan).floor() % 108;
+      final nextTargetLon = ((currentPadaIdx + 1) * padaSpan) % 360.0;
+      final end = await _findPlanetLongitudeCrossing(
+        planet: Planet.sun,
+        targetLongitude: nextTargetLon,
+        startFrom: cursor,
+        maxHours: 96,
+        location: location,
+        flags: flags,
+      );
+      final clampedEnd = end.isBefore(metrics.nextSunrise)
+          ? end
+          : metrics.nextSunrise;
+      results.add(
+        PanchangaTransition(value: nak, start: cursor, end: clampedEnd),
+      );
+      if (!end.isBefore(metrics.nextSunrise)) break;
+      cursor = end.add(const Duration(seconds: 10));
+    }
+    return results;
+  }
+
   Future<DateTime> _findPlanetLongitudeCrossing({
     required Planet planet,
     required double targetLongitude,

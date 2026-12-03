@@ -969,4 +969,22 @@ class MuhurtaService {
   bool isGandaMoolaNakshatra({required int nakshatraNumber}) {
     return const {1, 9, 10, 18, 19, 27}.contains(nakshatraNumber);
   }
+
+  /// Calculates **Surya Baana** from the Sun's sidereal longitude (0-360°),
+  /// using the classical Sun-degree-in-sign modulo-9 formula:
+  /// `(floor(sunDegInSign) + constant) % 9 == 5`:
+  /// - remainder 1 -> Mrityu, 2 -> Agni, 4 -> Nripa, 6 -> Chora, 8 -> Roga.
+  BaanaInfo calculateSuryaBaana({required double sunLongitude}) {
+    final degInSign = ((sunLongitude % 30.0) + 30.0) % 30.0;
+    final rem = degInSign.floor() % 9;
+    final type = switch (rem) {
+      1 => BaanaType.mrityu,
+      2 => BaanaType.agni,
+      4 => BaanaType.nripa,
+      6 => BaanaType.chora,
+      8 => BaanaType.roga,
+      _ => BaanaType.shubha,
+    };
+    return BaanaInfo(type: type, remainder: rem, sum: degInSign.floor());
+  }
 }

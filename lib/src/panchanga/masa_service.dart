@@ -1081,4 +1081,32 @@ class MasaService {
       _ => Planet.saturn,
     };
   }
+
+  /// Calculates the Barhaspatya (60-year Jovian) Samvatsara transition
+  /// occurring in [gregorianYear] using the Surya Siddhanta Jovian year
+  /// length (~361.026721 days).
+  SamvatsaraTransition getSamvatsaraTransition({required int gregorianYear}) {
+    // Anchor: Siddharthi (52) -> Raudra (53) at 2026-04-21 10:23:00 UTC (15:53 IST).
+    const double jovianYearDays = 361.026721;
+    final anchorUtc = DateTime.utc(2026, 4, 21, 10, 23);
+    const anchorNextIdx = 53; // Raudra
+
+    final targetMid = DateTime.utc(gregorianYear, 7, 1);
+    final approxYears =
+        targetMid.difference(anchorUtc).inMilliseconds /
+        (86400000.0 * jovianYearDays);
+    final k = approxYears.round();
+    final transitionUtc = anchorUtc.add(
+      Duration(milliseconds: (k * jovianYearDays * 86400000.0).round()),
+    );
+
+    final nextIdx = ((anchorNextIdx + k) % 60 + 60) % 60;
+    final currentIdx = (nextIdx - 1 + 60) % 60;
+
+    return SamvatsaraTransition(
+      currentSamvatsara: Samvatsara.getSamvatsaraName(currentIdx),
+      nextSamvatsara: Samvatsara.getSamvatsaraName(nextIdx),
+      transitionTime: transitionUtc,
+    );
+  }
 }
