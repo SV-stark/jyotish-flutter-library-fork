@@ -4042,6 +4042,35 @@ Toggle via `includeUpagrahas: true` on `calculateVedicChart` / `calculateNatalCh
 | `getVrathasInRange({required startDate, required endDate, required location, types?, ayanamsa?})` | `Future<List<VrathaOccurrence>>` | Ekadashi, Pradosham, Sankashti/Vinayaka Chaturthi, Amavasya, Purnima, Masa Shivaratri, Durgashtami, Sankranti |
 | `getEkadashis` / `getPradoshams` / `getSankashtiChaturthis` / `getAmavasyas` / `getPurnimas` | `Future<List<VrathaOccurrence>>` | Filtered Vratha queries for a date range |
 
+### Extended Day Panchang, Calendar Epochs & Ritual/Strength (`Jyotish` & Services)
+
+All methods below are exposed directly on `Jyotish` as well as their underlying services (`jyotish.panchanga`, `jyotish.masa`, `jyotish.muhurta`, `jyotish.ritual`, `jyotish.panchangStrength`):
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getCalendarEpochs({required dateTime, required location})` | `Future<CalendarEpochs>` | Kaliyuga year, Kali Ahargana, JD, MJD, Rata Die, Julian date, National Civil & Nirayana dates, Lahiri Ayanamsha |
+| `getDrikRitu({required dateTime, required location})` | `Future<Ritu>` | Tropical solar Ritu (complementing lunar `getRitu`) |
+| `getVedicAyana({required dateTime, required location})` | `Future<Ayana>` | Sidereal Ayana (complementing tropical `getAyana`) |
+| `getMantriMandala({required gregorianYear, required location})` | `Future<MantriMandala>` | 10-lord Vikram Samvat cabinet (`raja`, `mantri`, `sasyadhipati`, `dhanadhipati`, `rasadhipati`, `senadhipati`, `dhanyadhipati`, `meghadhipati`, `nirasadhipati`, `phaladhipati`) |
+| `calculateDayNightMetrics({required date, required location})` | `Future<DayNightMetrics>` | Dinamana, Ratrimana, Madhyahna, sunrise, sunset, nextSunrise |
+| `calculateVijayaMuhurta` / `calculateGodhuliMuhurta` / `calculatePratahSandhya` / `calculateSayahnaSandhya` / `calculateNishitaMuhurta` | `Future<PanchangaTimePeriod>` | Daily auspicious & twilight Muhurta windows |
+| `getKaranaEndTime` / `getKaranaJunction` | `Future<DateTime>` | Exact Karana end/junction timestamp (1–60) |
+| `getDailyTithiTransitions` / `getDailyKaranaTransitions` / `getDailyNakshatraTransitions` / `getDailyNakshatraPadaTransitions` / `getDailyYogaTransitions` / `getDailySuryaNakshatraTransitions` | `Future<List<PanchangaTransition<T>>>` | Full sunrise-to-next-sunrise transition schedules |
+| `calculateSpecialYogas(..., sunNakshatraPeriods?)` | `List<SpecialYoga>` | Now also detects `SpecialYogaType.raviYoga` and `SpecialYogaType.jwalamukhi` |
+| `calculateAadalVidaalYogas({required sunNakshatra28Periods, required moonNakshatra28Periods})` | `List<AadalVidaalYogaPeriod>` | Aadal & Vidaal Yoga windows (`AadalVidaalYogaType`) |
+| `calculateBaana({required tithiNumber, required weekday, required nakshatraNumber, required lagnaRashiIndex})` | `BaanaInfo` | Pancha-baana evaluation (`BaanaType`: `mrityu`, `agni`, `nripa`, `chora`, `roga`, `shubha`) |
+| `calculateMonthlyPanchaka({required moonLongitude, required weekday})` | `MonthlyPanchakaInfo` | 5-day Moon-in-Aquarius/Pisces Panchaka check |
+| `isVinchhudo({required moonLongitude})` / `isGandaMoolaNakshatra({required nakshatraNumber})` | `bool` | Daily Vinchhudo (Vrishchika Moon) and Ganda Moola Nakshatra checks |
+| `getAnandadiYoga({required weekday, required nakshatra28Index})` | `AnandadiYogaInfo` | 28-fold Anandadi Yoga (`RitualService.toNakshatra28Index` helper available) |
+| `getTamilYoga({required weekday, required nakshatraNumber})` | `TamilYogaType` | Tamil Yoga (`amrita`, `siddha`, `marana`) |
+| `getJeevanama` / `getNetrama` | `JeevanamaLevel` / `NetramaLevel` | Vitality (`full`, `half`, `lifeless`) & vision (`twoEyes`, `oneEye`, `blind`) indices |
+| `getBhadravasa({required moonRashiIndex, isVishtiKarana = true})` | `BhadravasaLocation` | Bhadra residence (`prithvi`, `swarga`, `patala`, `none`) |
+| `getNakshatraShool({required nakshatraNumber})` | `NakshatraShoolInfo` | Nakshatra travel-restriction direction (`East`/`South`/`West`/`North`) |
+| `calculateAshtamaChandra({required currentMoonNakshatra})` | `AshtamaChandraInfo` | Affected Rashi and exact `AshtamaChandraPadaRange` list |
+| `getDishashool` / `getRahuVasa` / `getChandraVasa` | `DishashoolInfo` / `RahuVasaInfo` / `ChandraVasaInfo` | Travel & directional Vasa/Shool checks exposed directly on `Jyotish` |
+| `calculatePanchakaRahita` / `calculateVarjyam` / `calculateAmritKalam` / `calculateDurmuhurtam` | `PanchakaResult` / `TimePeriod?` / `List<TimePeriod>` | Muhurta helpers exposed directly on `Jyotish` (`calculateMuhurta` & `getInauspiciousPeriods` also populate `varjyam` when `nakshatraPeriods` is supplied) |
+| `getTithiOccurrenceType({required date, required location})` | `Future<TithiOccurrenceType>` | Classifies Normal, Adhika, or Kshaya Tithi directly on `Jyotish` |
+
 ### ChartRenderer & VedicChartView
 
 Pure-Dart vector SVG generation (`package:jyotish/analysis.dart`) and Flutter CustomPainter widgets (`package:jyotish/widgets.dart` or `package:jyotish/jyotish.dart`) for rendering North Indian (diamond) and South Indian (grid) Vedic charts.

@@ -61,7 +61,10 @@ void main() {
       final sp = u.specialPoints;
       expect(sp.bhriguBindu, inInclusiveRange(0.0, 360.0));
       expect(sp.yogiSphuta, inInclusiveRange(0.0, 360.0));
-      expect(sp.avayogiSphuta, closeTo((sp.yogiSphuta + 186.66666666666666) % 360, 1e-4));
+      expect(
+        sp.avayogiSphuta,
+        closeTo((sp.yogiSphuta + 186.66666666666666) % 360, 1e-4),
+      );
       expect(sp.beejaSphuta, inInclusiveRange(0.0, 360.0));
       expect(sp.kshetraSphuta, inInclusiveRange(0.0, 360.0));
     });
@@ -132,24 +135,42 @@ void main() {
       expect(sankranti.ingressTime.day, equals(16));
     });
 
-    test('getVrathasInRange finds Ekadashi, Pradosham, Amavasya, Purnima in Dec 2026', () async {
-      final vrathas = await jyotish.vratha.getVrathasInRange(
-        startDate: DateTime(2026, 12, 1),
-        endDate: DateTime(2026, 12, 31),
-        location: delhi,
-        types: {
-          VrathaType.ekadashi,
-          VrathaType.pradosham,
-          VrathaType.amavasya,
-          VrathaType.purnima,
-          VrathaType.sankranti,
-        },
-      );
-      expect(vrathas.where((v) => v.type == VrathaType.ekadashi).length, greaterThanOrEqualTo(2));
-      expect(vrathas.where((v) => v.type == VrathaType.pradosham).length, greaterThanOrEqualTo(2));
-      expect(vrathas.where((v) => v.type == VrathaType.amavasya).length, equals(1));
-      expect(vrathas.where((v) => v.type == VrathaType.purnima).length, equals(1));
-      expect(vrathas.where((v) => v.type == VrathaType.sankranti).length, equals(1));
-    });
+    test(
+      'getVrathasInRange finds Ekadashi, Pradosham, Amavasya, Purnima in Dec 2026',
+      () async {
+        final vrathas = await jyotish.vratha.getVrathasInRange(
+          startDate: DateTime(2026, 12, 1),
+          endDate: DateTime(2026, 12, 31),
+          location: delhi,
+          types: {
+            VrathaType.ekadashi,
+            VrathaType.pradosham,
+            VrathaType.amavasya,
+            VrathaType.purnima,
+            VrathaType.sankranti,
+          },
+        );
+        expect(
+          vrathas.where((v) => v.type == VrathaType.ekadashi).length,
+          greaterThanOrEqualTo(2),
+        );
+        expect(
+          vrathas.where((v) => v.type == VrathaType.pradosham).length,
+          greaterThanOrEqualTo(2),
+        );
+        expect(
+          vrathas.where((v) => v.type == VrathaType.amavasya).length,
+          equals(1),
+        );
+        expect(
+          vrathas.where((v) => v.type == VrathaType.purnima).length,
+          equals(1),
+        );
+        expect(
+          vrathas.where((v) => v.type == VrathaType.sankranti).length,
+          equals(1),
+        );
+      },
+    );
   });
 }

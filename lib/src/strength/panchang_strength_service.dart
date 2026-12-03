@@ -57,4 +57,38 @@ class PanchangStrengthService {
       taraType: taraType,
     );
   }
+
+  /// Calculates which Rashi and exact Nakshatra Padas experience **Ashtama Chandra**
+  /// (Moon in the 8th Rashi from the native's natal Moon sign).
+  AshtamaChandraInfo calculateAshtamaChandra({
+    required NakshatraInfo currentMoonNakshatra,
+  }) {
+    final moonRashi = (currentMoonNakshatra.longitude / 30).floor() % 12;
+    final affectedRashi = (moonRashi - 7 + 12) % 12;
+    final startGlobalPada = affectedRashi * 9;
+    final endGlobalPada = startGlobalPada + 8;
+
+    final grouped = <int, List<int>>{};
+    for (int gp = startGlobalPada; gp <= endGlobalPada; gp++) {
+      final nakIdx0 = gp ~/ 4;
+      final pada = (gp % 4) + 1;
+      grouped.putIfAbsent(nakIdx0, () => []).add(pada);
+    }
+
+    final ranges = grouped.entries.map((e) {
+      final padas = e.value;
+      return AshtamaChandraPadaRange(
+        nakshatraNumber: e.key + 1,
+        nakshatraName: NakshatraInfo.nakshatraNames[e.key],
+        startPada: padas.first,
+        endPada: padas.last,
+      );
+    }).toList();
+
+    return AshtamaChandraInfo(
+      moonRashiIndex: moonRashi,
+      affectedRashiIndex: affectedRashi,
+      affectedPadas: ranges,
+    );
+  }
 }
