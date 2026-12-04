@@ -313,7 +313,7 @@
       return;
     }
 
-    fetch(`data/cities/${slug}.json`)
+    fetch(`data/cities/${slug}.json`, { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to load city data for ${slug}`);
         return res.json();
@@ -348,7 +348,7 @@
     });
   }
 
-  fetch('data/cities.json')
+  fetch('data/cities.json', { cache: 'no-cache' })
     .then((res) => {
       if (!res.ok) throw new Error('Failed to load cities index');
       return res.json();
