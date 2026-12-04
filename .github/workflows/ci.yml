@@ -9,6 +9,8 @@ on:
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
 
     steps:
       - name: Checkout repository
@@ -46,9 +48,29 @@ jobs:
 
   windows-tests:
     runs-on: windows-latest
+    env:
+      TZ: Asia/Kolkata
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Build swisseph.dll from aloistr/swisseph
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/aloistr/swisseph.git _swisseph_src
+          $gcc = "C:\msys64\mingw64\bin\gcc.exe"
+          if (-not (Test-Path $gcc)) { $gcc = "gcc" }
+          & $gcc -shared -O2 -o swisseph.dll `
+            _swisseph_src/swecl.c `
+            _swisseph_src/swedate.c `
+            _swisseph_src/swehel.c `
+            _swisseph_src/swehouse.c `
+            _swisseph_src/swejpl.c `
+            _swisseph_src/swemmoon.c `
+            _swisseph_src/swemplan.c `
+            _swisseph_src/sweph.c `
+            _swisseph_src/swephlib.c -lm
+          Remove-Item -Recurse -Force _swisseph_src
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2

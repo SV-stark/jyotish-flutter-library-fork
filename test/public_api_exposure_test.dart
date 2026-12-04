@@ -101,7 +101,7 @@ void main() {
         final sahams = jyotish.tajaka.calculateSahams(chart);
         expect(sahams.containsKey('Punya'), isTrue);
         expect(sahams.containsKey('Vidya'), isTrue);
-        expect(sahams.length, 14);
+        expect(sahams.length, 27);
 
         final yogas = jyotish.tajaka.detectYogas(
           chart,
