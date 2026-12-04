@@ -37,9 +37,9 @@ jobs:
       - name: Provision Ephemeris test fixtures
         run: |
           mkdir -p ephe
-          curl -sfL -o ephe/seas_18.se1 https://www.astro.com/ftp/swisseph/ephe/seas_18.se1
-          curl -sfL -o ephe/semo_18.se1 https://www.astro.com/ftp/swisseph/ephe/semo_18.se1
-          curl -sfL -o ephe/sepl_18.se1 https://www.astro.com/ftp/swisseph/ephe/sepl_18.se1
+          curl -sfL -o ephe/seas_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_18.se1
+          curl -sfL -o ephe/semo_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/semo_18.se1
+          curl -sfL -o ephe/sepl_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/sepl_18.se1
 
       - name: Run unit tests
         run: flutter test --no-pub
@@ -63,9 +63,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path ephe | Out-Null
-          curl.exe -sfL -o ephe/seas_18.se1 https://www.astro.com/ftp/swisseph/ephe/seas_18.se1
-          curl.exe -sfL -o ephe/semo_18.se1 https://www.astro.com/ftp/swisseph/ephe/semo_18.se1
-          curl.exe -sfL -o ephe/sepl_18.se1 https://www.astro.com/ftp/swisseph/ephe/sepl_18.se1
+          curl.exe -sfL -o ephe/seas_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_18.se1
+          curl.exe -sfL -o ephe/semo_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/semo_18.se1
+          curl.exe -sfL -o ephe/sepl_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/sepl_18.se1
 
       - name: Run unit tests
         run: flutter test --no-pub

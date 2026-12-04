@@ -31,7 +31,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate New Delhi Panchang JSON
+      - name: Provision Ephemeris data
+        run: |
+          mkdir -p ephe
+          curl -sfL -o ephe/seas_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/seas_18.se1
+          curl -sfL -o ephe/semo_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/semo_18.se1
+          curl -sfL -o ephe/sepl_18.se1 https://raw.githubusercontent.com/aloistr/swisseph/master/ephe/sepl_18.se1
+
+      - name: Generate Multi-City Panchang JSON
         run: flutter test tool/generate_panchang_site.dart
 
       - name: Commit updated Panchang data
