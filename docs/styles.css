@@ -170,14 +170,34 @@ body {
   color: var(--gold-400);
 }
 
-.date-input {
+.date-input,
+.city-search,
+.city-select {
   padding: 0.42rem 0.65rem;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  font-family: 'JetBrains Mono', monospace;
   font-size: 0.82rem;
+}
+
+.date-input {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.city-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.city-search {
+  width: 155px;
+}
+
+.city-select {
+  max-width: 215px;
 }
 
 /* Hero Strip */

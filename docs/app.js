@@ -14,10 +14,14 @@
     });
   }
 
+  let citiesList = [];
+  const cityCache = {};
   let panchangData = null;
   let currentIndex = 0;
   let activeTab = 'choghadiya';
 
+  const citySearch = document.getElementById('city-search');
+  const citySelect = document.getElementById('city-select');
   const datePicker = document.getElementById('date-picker');
   const prevBtn = document.getElementById('prev-day');
   const nextBtn = document.getElementById('next-day');
@@ -60,8 +64,9 @@
     document.getElementById('samvatsara-meta').textContent =
       `Samvatsara: ${day.samvatsara} (Next: ${day.samvatsaraTransition}) • Vara: ${day.vara.name} (${day.vara.lord})`;
 
+    const loc = panchangData.location;
     document.getElementById('sun-strip').innerHTML = `
-      <div class="metric-card"><div class="metric-label">Sunrise</div><div class="metric-value">${day.sunMoon.sunrise}</div><div class="metric-sub">New Delhi (IST)</div></div>
+      <div class="metric-card"><div class="metric-label">Sunrise</div><div class="metric-value">${day.sunMoon.sunrise}</div><div class="metric-sub">${loc.name}</div></div>
       <div class="metric-card"><div class="metric-label">Sunset</div><div class="metric-value">${day.sunMoon.sunset}</div><div class="metric-sub">Hindu Sunset</div></div>
       <div class="metric-card"><div class="metric-label">Moonrise</div><div class="metric-value">${day.sunMoon.moonrise}</div><div class="metric-sub">Chandra Udaya</div></div>
       <div class="metric-card"><div class="metric-label">Moonset</div><div class="metric-value">${day.sunMoon.moonset}</div><div class="metric-sub">Chandra Asta</div></div>
@@ -248,24 +253,118 @@
     });
   }
 
-  fetch('data/panchang.json')
+  function populateCityOptions(filterText = '', selectedSlug = 'new-delhi') {
+    if (!citySelect) return;
+    const q = filterText.trim().toLowerCase();
+    const filtered = citiesList.filter(
+      (c) =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.state.toLowerCase().includes(q)
+    );
+
+    const groups = {
+      Default: [],
+      'State Capital': [],
+      'Major City': [],
+    };
+    filtered.forEach((c) => {
+      (groups[c.category] || groups['Major City']).push(c);
+    });
+
+    citySelect.innerHTML = '';
+    Object.entries(groups).forEach(([label, items]) => {
+      if (!items.length) return;
+      const optGroup = document.createElement('optgroup');
+      optGroup.label = label === 'Default' ? 'Default' : `${label}s`;
+      items.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.slug;
+        opt.textContent = `${c.name}, ${c.state}`;
+        if (c.slug === selectedSlug) opt.selected = true;
+        optGroup.appendChild(opt);
+      });
+      citySelect.appendChild(optGroup);
+    });
+  }
+
+  function applyCityData(data, targetDateIso) {
+    panchangData = data;
+    const loc = data.location;
+    document.getElementById('location-pill').textContent =
+      `${loc.name} • ${loc.latitude.toFixed(2)}°N, ${loc.longitude.toFixed(2)}°E • ${loc.timezone}`;
+    document.getElementById('generated-meta').textContent =
+      `${data.library} • Updated ${data.generatedAtUtc.slice(0, 10)} UTC`;
+
+    const desiredDate = targetDateIso || getTodayIstIso();
+    const idx = data.days.findIndex((d) => d.date === desiredDate);
+    renderDay(idx >= 0 ? idx : 0);
+  }
+
+  function loadCity(slug, preserveDate = false) {
+    const targetDate =
+      preserveDate && panchangData && panchangData.days[currentIndex]
+        ? panchangData.days[currentIndex].date
+        : getTodayIstIso();
+
+    localStorage.setItem('jyotish-panchang-city', slug);
+    if (cityCache[slug]) {
+      applyCityData(cityCache[slug], targetDate);
+      return;
+    }
+
+    fetch(`data/cities/${slug}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to load city data for ${slug}`);
+        return res.json();
+      })
+      .then((data) => {
+        cityCache[slug] = data;
+        applyCityData(data, targetDate);
+      })
+      .catch((err) => {
+        document.getElementById('selected-date-heading').textContent = 'Unable to load Panchang data';
+        document.getElementById('samvatsara-meta').textContent = err.message;
+      });
+  }
+
+  if (citySelect) {
+    citySelect.addEventListener('change', (e) => {
+      if (e.target.value) loadCity(e.target.value, true);
+    });
+  }
+
+  if (citySearch) {
+    citySearch.addEventListener('input', (e) => {
+      const currentSlug = (citySelect && citySelect.value) || 'new-delhi';
+      populateCityOptions(e.target.value, currentSlug);
+      if (citySelect && citySelect.options.length === 1) {
+        const onlySlug = citySelect.options[0].value;
+        if (onlySlug !== currentSlug) {
+          citySelect.value = onlySlug;
+          loadCity(onlySlug, true);
+        }
+      }
+    });
+  }
+
+  fetch('data/cities.json')
     .then((res) => {
-      if (!res.ok) throw new Error('Failed to load panchang.json');
+      if (!res.ok) throw new Error('Failed to load cities index');
       return res.json();
     })
-    .then((data) => {
-      panchangData = data;
-      const loc = data.location;
-      document.getElementById('location-pill').textContent =
-        `${loc.name} • ${loc.latitude.toFixed(2)}°N, ${loc.longitude.toFixed(2)}°E • ${loc.timezone}`;
-      document.getElementById('generated-meta').textContent =
-        `${data.library} • Updated ${data.generatedAtUtc.slice(0, 10)} UTC`;
-      const todayIso = getTodayIstIso();
-      const idx = data.days.findIndex((d) => d.date === todayIso);
-      renderDay(idx >= 0 ? idx : 0);
+    .then((indexData) => {
+      citiesList = indexData.cities || [];
+      const savedCity = localStorage.getItem('jyotish-panchang-city');
+      const initialSlug = citiesList.some((c) => c.slug === savedCity)
+        ? savedCity
+        : (indexData.defaultSlug || 'new-delhi');
+      populateCityOptions('', initialSlug);
+      if (citySelect) citySelect.value = initialSlug;
+      loadCity(initialSlug, false);
     })
     .catch((err) => {
-      document.getElementById('selected-date-heading').textContent = 'Unable to load Panchang data';
+      document.getElementById('selected-date-heading').textContent = 'Unable to load Cities index';
       document.getElementById('samvatsara-meta').textContent = err.message;
     });
 })();
